@@ -1,28 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 
-interface RevealOptions {
+export interface RevealOptions {
   threshold?: number
   rootMargin?: string
+  once?: boolean
 }
 
-export function useReveal<T extends HTMLElement = HTMLElement>(options: number | RevealOptions = 0.1) {
-  const threshold = typeof options === 'number' ? options : options.threshold ?? 0.1
-  const rootMargin = typeof options === 'number' ? '0px 0px -24px 0px' : options.rootMargin ?? '0px 0px -24px 0px'
+export function useReveal<T extends HTMLElement = HTMLElement>(
+  thresholdOrOptions: number | RevealOptions = 0.08
+) {
   const ref = useRef<T | null>(null)
+
+  const options: RevealOptions =
+    typeof thresholdOrOptions === 'number'
+      ? { threshold: thresholdOrOptions, rootMargin: '0px 0px -30px 0px' }
+      : {
+          threshold: thresholdOrOptions.threshold ?? 0.08,
+          rootMargin: thresholdOrOptions.rootMargin ?? '0px 0px -30px 0px',
+          once: thresholdOrOptions.once ?? true,
+        }
+
   const [revealed, setRevealed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   })
 
   useEffect(() => {
-    const node = ref.current
-    if (!node) return
-
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
-      setRevealed(true)
-      return
-    }
-
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (mq.matches) {
       setRevealed(true)
@@ -35,29 +38,39 @@ export function useReveal<T extends HTMLElement = HTMLElement>(options: number |
       }
     }
 
-    if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', handleMotionChange)
+    mq.addEventListener?.('change', handleMotionChange)
+
+    const node = ref.current
+    if (!node) {
+      return () => {
+        mq.removeEventListener?.('change', handleMotionChange)
+      }
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setRevealed(true)
-          observer.disconnect()
+          if (options.once !== false) {
+            observer.disconnect()
+          }
+        } else if (options.once === false) {
+          setRevealed(false)
         }
       },
-      { threshold, rootMargin }
+      {
+        threshold: options.threshold,
+        rootMargin: options.rootMargin,
+      }
     )
 
     observer.observe(node)
 
     return () => {
       observer.disconnect()
-      if (typeof mq.removeEventListener === 'function') {
-        mq.removeEventListener('change', handleMotionChange)
-      }
+      mq.removeEventListener?.('change', handleMotionChange)
     }
-  }, [threshold, rootMargin])
+  }, [options.threshold, options.rootMargin, options.once])
 
   return { ref, revealed }
 }

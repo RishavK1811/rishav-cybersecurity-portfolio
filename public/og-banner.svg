@@ -1,177 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Rishav Kumar — Cybersecurity and SOC Analyst Portfolio">
   <defs>
-    <!-- Background Gradients -->
-    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#090a0e" />
-      <stop offset="50%" stop-color="#0e131f" />
-      <stop offset="100%" stop-color="#080b12" />
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a0f"/>
+      <stop offset="55%" stop-color="#090a0e"/>
+      <stop offset="100%" stop-color="#0c0b13"/>
     </linearGradient>
 
-    <linearGradient id="accent-cyan-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#34d399" />
-    </linearGradient>
-
-    <linearGradient id="lavender-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#b5a0f2" />
-      <stop offset="100%" stop-color="#7dd3fc" />
-    </linearGradient>
-
-    <!-- Radial Ambient Glows -->
-    <radialGradient id="glow-cyan" cx="85%" cy="20%" r="55%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18" />
-      <stop offset="60%" stop-color="#0284c7" stop-opacity="0.04" />
-      <stop offset="100%" stop-color="#090a0e" stop-opacity="0" />
+    <radialGradient id="glow-lavender" cx="0.22" cy="0.35" r="0.55">
+      <stop offset="0%" stop-color="#b5a0f2" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#b5a0f2" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#b5a0f2" stop-opacity="0"/>
     </radialGradient>
 
-    <radialGradient id="glow-emerald" cx="15%" cy="85%" r="50%">
-      <stop offset="0%" stop-color="#10b981" stop-opacity="0.14" />
-      <stop offset="60%" stop-color="#059669" stop-opacity="0.03" />
-      <stop offset="100%" stop-color="#090a0e" stop-opacity="0" />
+    <radialGradient id="glow-cyan" cx="0.82" cy="0.55" r="0.5">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.14"/>
+      <stop offset="60%" stop-color="#06b6d4" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
     </radialGradient>
 
-    <!-- Grid Pattern -->
-    <pattern id="cyber-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.05" />
+    <linearGradient id="accent-line" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b5a0f2"/>
+      <stop offset="55%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#00ff88"/>
+    </linearGradient>
+
+    <pattern id="cyber-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#f5f2f8" stroke-opacity="0.035" stroke-width="1"/>
     </pattern>
 
-    <!-- Drop Shadows -->
-    <filter id="card-shadow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.6" />
-    </filter>
-
-    <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="8" result="blur" />
-      <feMerge>
-        <feMergeNode in="blur" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
+    <linearGradient id="card-bg" x1="684" y1="162" x2="1128" y2="474" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0e131b" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#0a0c12" stop-opacity="0.98"/>
+    </linearGradient>
   </defs>
 
-  <!-- Deep Base Background -->
-  <rect width="1200" height="630" fill="url(#bg-grad)" />
+  <!-- Canvas Base, Grid & Ambient Glows -->
+  <rect width="1200" height="630" fill="url(#bg-grad)"/>
+  <rect width="1200" height="630" fill="url(#cyber-grid)"/>
+  <rect width="1200" height="630" fill="url(#glow-lavender)"/>
+  <rect width="1200" height="630" fill="url(#glow-cyan)"/>
 
-  <!-- Cyber Grid Overlay -->
-  <rect width="1200" height="630" fill="url(#cyber-grid)" />
+  <!-- Top 3px Accent Progress Bar -->
+  <rect x="0" y="0" width="1200" height="3" fill="url(#accent-line)"/>
 
-  <!-- Ambient Glow Blobs -->
-  <rect width="1200" height="630" fill="url(#glow-cyan)" />
-  <rect width="1200" height="630" fill="url(#glow-emerald)" />
+  <!-- Header Row: RK Brand Mark & Status Pill -->
+  <g>
+    <rect x="72" y="62" width="52" height="52" rx="10" fill="#17161d" stroke="#b5a0f2" stroke-opacity="0.4" stroke-width="1.2"/>
+    <text x="98" y="87" fill="#f5f2f8" font-family="'Manrope', 'Lato', 'Noto Sans', system-ui, sans-serif" font-size="20" font-weight="800" text-anchor="middle" dominant-baseline="central" letter-spacing="-0.5">RK</text>
+    <line x1="84" y1="103" x2="112" y2="103" stroke="#b5a0f2" stroke-width="2.5" stroke-linecap="round"/>
 
-  <!-- Outer Cyber Border Frame -->
-  <rect x="24" y="24" width="1152" height="582" rx="16" fill="none" stroke="#334155" stroke-width="1" stroke-opacity="0.6" />
-  <rect x="23" y="23" width="1154" height="584" rx="17" fill="none" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.18" />
+    <rect x="142" y="72" width="286" height="32" rx="16" fill="#111116" stroke="#00ff88" stroke-opacity="0.32" stroke-width="1"/>
+    <circle cx="162" cy="88" r="4" fill="#00ff88"/>
+    <text x="176" y="92" fill="#a7f3d0" font-family="'DM Mono', 'Noto Mono', 'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="600" letter-spacing="0.8">ONLINE // DEFENSIVE_SOC_MODE</text>
 
-  <!-- Top Decorative Coordinates -->
-  <text x="64" y="68" fill="#64748b" font-family="'DM Mono', monospace, Consolas" font-size="12" letter-spacing="1.5">NODE // PATNA_IN [25.5941° N, 85.1376° E] — PROTOCOL: TLS 1.3</text>
-  <text x="1136" y="68" fill="#38bdf8" font-family="'DM Mono', monospace, Consolas" font-size="12" letter-spacing="1.5" text-anchor="end">SYS.VER: 2026.4</text>
-
-  <!-- Status Pill Header -->
-  <g transform="translate(64, 100)">
-    <rect width="470" height="34" rx="17" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
-    <circle cx="20" cy="17" r="5" fill="#10b981" filter="url(#neon-glow)" />
-    <circle cx="20" cy="17" r="3" fill="#34d399" />
-    <text x="36" y="22" fill="#34d399" font-family="'DM Mono', monospace, Consolas" font-size="12" font-weight="600" letter-spacing="1.2">
-      STATUS: AVAILABLE · SOC &amp; BLUE TEAM ROLES
-    </text>
+    <text x="1128" y="92" fill="#7d7888" font-family="'DM Mono', 'Noto Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" text-anchor="end" letter-spacing="1.4">CYBERSECURITY PORTFOLIO</text>
   </g>
 
-  <!-- Central Security Emblem / Shield Illustration on Right Side -->
-  <g transform="translate(850, 150)" filter="url(#card-shadow)">
-    <!-- Circuit Lines Background -->
-    <path d="M -80 150 L 0 150 L 50 100 L 150 100" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.3" stroke-dasharray="4 4" />
-    <path d="M 0 240 L 80 240 L 140 180" fill="none" stroke="#10b981" stroke-width="1.5" stroke-opacity="0.3" stroke-dasharray="4 4" />
+  <!-- Left Column: Eyebrow, Main Headline, Identity & Skill Chips -->
+  <g>
+    <text x="72" y="176" fill="#b5a0f2" font-family="'DM Mono', 'Noto Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" letter-spacing="2">RISHAV KUMAR · DEFENSIVE SECURITY</text>
 
-    <!-- Outer Shield Halo -->
-    <path d="M 120 20 L 220 60 C 220 180, 160 250, 120 270 C 80 250, 20 180, 20 60 Z"
-          fill="#090d16" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.5" />
+    <text x="72" y="246" fill="#ffffff" font-family="'Manrope', 'Lato', 'Noto Sans', system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.6">Building secure</text>
+    <text x="72" y="316" fill="#ffffff" font-family="'Manrope', 'Lato', 'Noto Sans', system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.6">digital systems.</text>
 
-    <!-- Inner Shield Glowing Body -->
-    <path d="M 120 40 L 200 75 C 200 170, 150 230, 120 248 C 90 230, 40 170, 40 75 Z"
-          fill="#0f172a" fill-opacity="0.85" stroke="url(#accent-cyan-grad)" stroke-width="2.5" />
+    <text x="72" y="374" fill="#aaa4b5" font-family="'Manrope', 'Lato', 'Noto Sans', system-ui, sans-serif" font-size="20" font-weight="500">BCA Student · Aspiring SOC Analyst · Blue Teaming</text>
 
-    <!-- Core Security Symbol: Shield Node Lock -->
-    <circle cx="120" cy="130" r="26" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
-    <path d="M 112 130 L 117 135 L 130 122" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Skill Chips -->
+    <g font-family="'DM Mono', 'Noto Mono', 'DejaVu Sans Mono', monospace" font-size="12.5" font-weight="500">
+      <rect x="72" y="418" width="104" height="34" rx="5" fill="#17161d" stroke="#2b2833" stroke-width="1"/>
+      <text x="124" y="439" fill="#e2e8f0" text-anchor="middle">Python 3</text>
 
-    <!-- Terminal Code Matrix Inside Emblem -->
-    <rect x="75" y="175" width="90" height="22" rx="4" fill="#090a0e" stroke="#334155" stroke-width="1" />
-    <text x="120" y="190" fill="#38bdf8" font-family="'DM Mono', monospace, Consolas" font-size="10" font-weight="700" letter-spacing="1" text-anchor="middle">DEFENSE_OK</text>
-  </g>
+      <rect x="188" y="418" width="114" height="34" rx="5" fill="#17161d" stroke="#2b2833" stroke-width="1"/>
+      <text x="245" y="439" fill="#e2e8f0" text-anchor="middle">Linux CLI</text>
 
-  <!-- Candidate Name & Main Headline -->
-  <g transform="translate(64, 185)">
-    <!-- Brand Tag -->
-    <text x="0" y="0" fill="#38bdf8" font-family="'DM Mono', monospace, Consolas" font-size="15" font-weight="700" letter-spacing="2.5">
-      &gt; DEFENSIVE CYBERSECURITY &amp; SYSTEMS
-    </text>
+      <rect x="314" y="418" width="146" height="34" rx="5" fill="#17161d" stroke="#2b2833" stroke-width="1"/>
+      <text x="387" y="439" fill="#e2e8f0" text-anchor="middle">Network Triage</text>
 
-    <!-- Candidate Main Name -->
-    <text x="0" y="65" fill="#f8fafc" font-family="'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="62" font-weight="800" letter-spacing="-1.5">
-      Rishav Kumar
-    </text>
-
-    <!-- Subtitle / Discipline -->
-    <text x="0" y="118" fill="url(#lavender-grad)" font-family="'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="28" font-weight="700" letter-spacing="-0.5">
-      Cybersecurity Analyst &amp; Blue Team Portfolio
-    </text>
-
-    <!-- Bio / Value Proposition -->
-    <text x="0" y="165" fill="#94a3b8" font-family="'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="500">
-      BCA Student (2025–2028) · Defensive Security, SOC Analysis &amp; Python Automation
-    </text>
-  </g>
-
-  <!-- 3 Impact Pillars / Skills Cards -->
-  <g transform="translate(64, 400)">
-    <!-- Card 1 -->
-    <g transform="translate(0, 0)" filter="url(#card-shadow)">
-      <rect width="215" height="76" rx="8" fill="#0f172a" fill-opacity="0.9" stroke="#1e293b" stroke-width="1.2" />
-      <rect x="0" y="0" width="3" height="76" rx="1.5" fill="#38bdf8" />
-      <text x="16" y="28" fill="#38bdf8" font-family="'DM Mono', monospace, Consolas" font-size="11" font-weight="700" letter-spacing="1">ROLE DOMAIN</text>
-      <text x="16" y="52" fill="#f1f5f9" font-family="'Manrope', sans-serif" font-size="15" font-weight="700">SOC Analyst L1</text>
-    </g>
-
-    <!-- Card 2 -->
-    <g transform="translate(235, 0)" filter="url(#card-shadow)">
-      <rect width="245" height="76" rx="8" fill="#0f172a" fill-opacity="0.9" stroke="#1e293b" stroke-width="1.2" />
-      <rect x="0" y="0" width="3" height="76" rx="1.5" fill="#10b981" />
-      <text x="16" y="28" fill="#34d399" font-family="'DM Mono', monospace, Consolas" font-size="11" font-weight="700" letter-spacing="1">CORE TOOLING</text>
-      <text x="16" y="52" fill="#f1f5f9" font-family="'Manrope', sans-serif" font-size="15" font-weight="700">Python · Linux · Wireshark</text>
-    </g>
-
-    <!-- Card 3 -->
-    <g transform="translate(500, 0)" filter="url(#card-shadow)">
-      <rect width="255" height="76" rx="8" fill="#0f172a" fill-opacity="0.9" stroke="#1e293b" stroke-width="1.2" />
-      <rect x="0" y="0" width="3" height="76" rx="1.5" fill="#b5a0f2" />
-      <text x="16" y="28" fill="#c084fc" font-family="'DM Mono', monospace, Consolas" font-size="11" font-weight="700" letter-spacing="1">CREDENTIALS</text>
-      <text x="16" y="52" fill="#f1f5f9" font-family="'Manrope', sans-serif" font-size="15" font-weight="700">Google Cyber · CLLMSP (82%)</text>
+      <rect x="472" y="418" width="124" height="34" rx="5" fill="#17161d" stroke="#2b2833" stroke-width="1"/>
+      <text x="534" y="439" fill="#22d3ee" text-anchor="middle">SOC &amp; SIEM</text>
     </g>
   </g>
 
-  <!-- Footer Metadata Bar -->
-  <g transform="translate(64, 545)">
-    <!-- Canonical URL Badge -->
-    <rect width="395" height="30" rx="6" fill="#090d16" stroke="#1e293b" stroke-width="1" />
-    <text x="14" y="19" fill="#38bdf8" font-family="'DM Mono', monospace, Consolas" font-size="12" font-weight="600">
-      🌐 https://rishavkumarportfolio.vercel.app/
-    </text>
+  <!-- Right Column: SOC Workstation Terminal Card -->
+  <g>
+    <rect x="684" y="162" width="444" height="312" rx="10" fill="url(#card-bg)" stroke="#06b6d4" stroke-opacity="0.34" stroke-width="1.2"/>
+    <!-- Titlebar -->
+    <path d="M 694 162 H 1118 A 10 10 0 0 1 1128 172 V 202 H 684 V 172 A 10 10 0 0 1 694 162 Z" fill="#121721"/>
+    <line x1="684" y1="202" x2="1128" y2="202" stroke="#06b6d4" stroke-opacity="0.2" stroke-width="1"/>
 
-    <!-- Contact Direct Email Tag -->
-    <g transform="translate(415, 0)">
-      <rect width="365" height="30" rx="6" fill="#090d16" stroke="#1e293b" stroke-width="1" />
-      <text x="14" y="19" fill="#94a3b8" font-family="'DM Mono', monospace, Consolas" font-size="12">
-        ✉ rishavkumar181101@gmail.com
+    <circle cx="708" cy="182" r="5" fill="#ff5f56"/>
+    <circle cx="725" cy="182" r="5" fill="#ffbd2e"/>
+    <circle cx="742" cy="182" r="5" fill="#27c93f"/>
+    <text x="760" y="186" fill="#94a3b8" font-family="'DM Mono', 'Noto Mono', 'DejaVu Sans Mono', monospace" font-size="12">rishav@soc-workstation:~</text>
+
+    <!-- Terminal Body -->
+    <g font-family="'DM Mono', 'Noto Mono', 'DejaVu Sans Mono', monospace" font-size="13.5">
+      <text x="708" y="238">
+        <tspan fill="#00ff88" font-weight="700">$</tspan>
+        <tspan fill="#f8fafc" dx="8">whoami --summary</tspan>
       </text>
-    </g>
 
-    <!-- Verification Checkmark Pill -->
-    <g transform="translate(1072, 0)">
-      <rect x="-105" y="0" width="105" height="30" rx="6" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-width="1" stroke-opacity="0.4" />
-      <text x="-52" y="19" fill="#34d399" font-family="'DM Mono', monospace, Consolas" font-size="11" font-weight="700" text-anchor="middle">
-        VERIFIED
+      <line x1="708" y1="254" x2="1104" y2="254" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+
+      <text x="708" y="282" fill="#7d7888">Identity</text>
+      <text x="782" y="282" fill="#64748b">:</text>
+      <text x="798" y="282" fill="#f5f2f8">Rishav Kumar (RK)</text>
+
+      <text x="708" y="312" fill="#7d7888">Focus</text>
+      <text x="782" y="312" fill="#64748b">:</text>
+      <text x="798" y="312" fill="#22d3ee">SOC Ops &amp; Blue Teaming</text>
+
+      <text x="708" y="342" fill="#7d7888">Tooling</text>
+      <text x="782" y="342" fill="#64748b">:</text>
+      <text x="798" y="342" fill="#cbd5e1">Python 3 · Bash · SQL</text>
+
+      <text x="708" y="372" fill="#7d7888">Practice</text>
+      <text x="782" y="372" fill="#64748b">:</text>
+      <text x="798" y="372" fill="#cbd5e1">TryHackMe &amp; CTF Labs</text>
+
+      <text x="708" y="402" fill="#7d7888">Status</text>
+      <text x="782" y="402" fill="#64748b">:</text>
+      <text x="798" y="402" fill="#00ff88">Open to Internships</text>
+
+      <text x="708" y="444">
+        <tspan fill="#00ff88" font-weight="700">&gt;</tspan>
+        <tspan fill="#b5a0f2" dx="8">Verified Python CLI Tooling</tspan>
       </text>
+      <rect x="976" y="431" width="8" height="15" fill="#00ff88"/>
     </g>
+  </g>
+
+  <!-- Bottom Footer Strip -->
+  <g>
+    <line x1="72" y1="522" x2="1128" y2="522" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1"/>
+    <text x="72" y="558" fill="#7d7888" font-family="'DM Mono', 'Noto Mono', 'DejaVu Sans Mono', monospace" font-size="13">CIMAGE Patna (2025–2028) · Defensive Security &amp; Automation</text>
+    <text x="1128" y="558" fill="#22d3ee" font-family="'DM Mono', 'Noto Mono', 'DejaVu Sans Mono', monospace" font-size="13.5" font-weight="600" text-anchor="end">rishavkumarportfolio.vercel.app</text>
   </g>
 </svg>

@@ -1,15 +1,13 @@
 import { profile, type Project } from '../data/portfolio'
 
 export const HOMEPAGE_SEO = {
-  title: 'Rishav Kumar | Cybersecurity & Cloud Portfolio',
+  title: 'Rishav Kumar | Cybersecurity Portfolio & Security Analyst',
   description:
-    'Cybersecurity student specializing in Network Packet Analysis, Static Security Analysis (SAST), and Google Cloud Platform.',
-  ogTitle: 'Rishav Kumar | Cybersecurity Portfolio',
+    'Defensive cybersecurity portfolio of Rishav Kumar — BCA student (2025–2028) at CIMAGE Patna and aspiring SOC analyst. Featuring Python security tooling, SOC fundamentals, network protocols, and practical security labs.',
+  ogTitle: 'Rishav Kumar | Cybersecurity Portfolio & Security Analyst',
   ogDescription:
-    'Explore my security projects, GCP challenge labs, and certifications.',
+    'Explore the defensive cybersecurity portfolio of Rishav Kumar: Python security tooling, SOC fundamentals, network protocols, and security labs.',
 } as const
-
-export const DEFAULT_PRODUCTION_URL = 'https://rishavkumarportfolio.vercel.app'
 
 let cachedSiteUrl: string | null = null
 
@@ -29,7 +27,7 @@ export function getSiteUrl(): string {
     return cachedSiteUrl
   }
 
-  cachedSiteUrl = DEFAULT_PRODUCTION_URL
+  cachedSiteUrl = ''
   return cachedSiteUrl
 }
 
@@ -90,12 +88,6 @@ export function setHomepageSeo(): void {
   updateMetaTag('meta[name="description"]', 'name', 'description', HOMEPAGE_SEO.description)
   updateMetaTag('meta[property="og:title"]', 'property', 'og:title', HOMEPAGE_SEO.ogTitle)
   updateMetaTag('meta[property="og:description"]', 'property', 'og:description', HOMEPAGE_SEO.ogDescription)
-  updateMetaTag('meta[property="og:image"]', 'property', 'og:image', `${siteUrl}/og-banner.svg`)
-  updateMetaTag('meta[property="og:image:width"]', 'property', 'og:image:width', '1200')
-  updateMetaTag('meta[property="og:image:height"]', 'property', 'og:image:height', '630')
-  updateMetaTag('meta[property="og:image:type"]', 'property', 'og:image:type', 'image/svg+xml')
-  updateMetaTag('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image')
-  updateMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', `${siteUrl}/og-banner.svg`)
 
   if (siteUrl) {
     const homeUrl = `${siteUrl}/`
@@ -118,12 +110,6 @@ export function setProjectSeo(project: Project | undefined): () => void {
     updateMetaTag('meta[name="description"]', 'name', 'description', project.summary)
     updateMetaTag('meta[property="og:title"]', 'property', 'og:title', projectTitle)
     updateMetaTag('meta[property="og:description"]', 'property', 'og:description', project.summary)
-    updateMetaTag('meta[property="og:image"]', 'property', 'og:image', `${siteUrl}/og-banner.svg`)
-    updateMetaTag('meta[property="og:image:width"]', 'property', 'og:image:width', '1200')
-    updateMetaTag('meta[property="og:image:height"]', 'property', 'og:image:height', '630')
-    updateMetaTag('meta[property="og:image:type"]', 'property', 'og:image:type', 'image/svg+xml')
-    updateMetaTag('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image')
-    updateMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', `${siteUrl}/og-banner.svg`)
 
     if (siteUrl) {
       const projectUrl = `${siteUrl}/projects/${project.slug}`

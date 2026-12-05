@@ -5,10 +5,18 @@ export type ProfileLink = {
   opensInNewTab: boolean
 }
 
+export type ProjectSecurityImpact = {
+  focus: string
+  impact: string
+  deliverable: string
+  scope: string
+}
+
 export type Project = {
   slug: string
   title: string
   category: string
+  published: boolean
   summary: string
   problem: string
   objective: string
@@ -19,6 +27,7 @@ export type Project = {
   challenges: string
   limitations: string
   status: string
+  securityImpact?: ProjectSecurityImpact
   github?: string
   demo?: string
   screenshots?: { alt: string; src: string }[]
@@ -37,7 +46,6 @@ export interface Certification {
   credentialId?: string
   skills: readonly string[]
   status?: 'completed' | 'in-progress'
-  imageUrl?: string
   // Backward-compatibility aliases
   issued?: string
   url?: string
@@ -49,17 +57,16 @@ export type ContactMetadataItem = {
 }
 
 export const contactMetadata: readonly ContactMetadataItem[] = [
-  { label: 'Target Roles', value: 'SOC Analyst L1 · Junior Cybersecurity Analyst' },
-  { label: 'Availability', value: 'Internships & Entry-Level Positions' },
-  { label: 'Location', value: 'Patna, India · Open to Remote & Relocation' },
-  { label: 'Focus', value: 'Defensive Security · Blue Team · SIEM Triage' },
+  { label: 'Opportunities', value: 'Internships & Entry Roles' },
+  { label: 'Focus', value: 'Defensive Security & SOC' },
+  { label: 'Communication', value: 'Direct & Professional' },
 ] as const
 
 export const profile = {
   name: 'Rishav Kumar',
   shortName: 'RK',
-  role: 'BCA Student | Aspiring SOC Analyst | Defensive Security & Blue Team',
-  statusMessage: 'Available for Internships & Entry-Level SOC / Blue Team Roles',
+  role: 'BCA Student | Aspiring SOC Analyst | Defensive Security Enthusiast',
+  statusMessage: 'Open to internship opportunities',
   academicStatus: 'BCA Student',
   institution: 'CIMAGE Group of Institutions, Patna',
   educationPeriod: '2025–2028',
@@ -68,7 +75,7 @@ export const profile = {
     "I'm a BCA student (2025–2028) at CIMAGE Group of Institutions, Patna, focused on cybersecurity, blue teaming, and defensive software development. I build practical tools with Python, study network fundamentals, and explore SOC workflows and CTF labs with an attacker mindset to build stronger defenses.",
   about:
     'I am an aspiring cybersecurity analyst and BCA student at CIMAGE Group of Institutions, Patna (2025–2028), specializing in defensive security, SOC operations, and security automation. My hands-on focus centers on Python scripting, Linux systems, networking protocols, SQL, and practical labs across TryHackMe and CTF environments. I believe in learning by building verifiable utilities, understanding how protocols function from first principles, and preparing for entry-level security analyst and internship opportunities.',
-  email: 'rishavkumar181101@gmail.com',
+  email: '',
   github: 'https://github.com/RishavK1811',
   linkedin: 'https://www.linkedin.com/in/rishav-kumar-317134368/',
   resumePath: '/resume.pdf',
@@ -78,7 +85,7 @@ export const profile = {
 export const skills: SkillGroup[] = [
   {
     title: 'Programming & Scripting',
-    items: ['Python 3', 'SQL basics', 'C / C++', 'Bash Scripting', 'Git & GitHub'],
+    items: ['Python 3', 'SQL basics', 'C / C++', 'Bash Scripting'],
   },
   {
     title: 'Networking & Protocols',
@@ -86,7 +93,7 @@ export const skills: SkillGroup[] = [
   },
   {
     title: 'Systems & Administration',
-    items: ['Linux (Debian / Kali)', 'CLI Utilities', 'Process & Service Auditing', 'Windows Administration'],
+    items: ['Linux (Debian / Kali)', 'Linux CLI Utilities', 'Process & Service Auditing', 'Windows Administration'],
   },
   {
     title: 'Defensive Security & SOC',
@@ -94,7 +101,7 @@ export const skills: SkillGroup[] = [
   },
   {
     title: 'Tools & Utilities',
-    items: ['Wireshark', 'VS Code', 'Git / GitHub', 'Linux CLI Utilities', 'Nmap (Lab)'],
+    items: ['Wireshark', 'VS Code', 'Git & GitHub', 'Nmap (Lab)'],
   },
   {
     title: 'Active Learning & Practice',
@@ -102,12 +109,13 @@ export const skills: SkillGroup[] = [
   },
 ]
 
-// Project catalog: Verified repositories alongside clearly marked lab drafts
+// Project catalog: Verified repositories alongside unpublished lab drafts
 export const projects: Project[] = [
   {
     slug: 'password-security-checker',
     title: 'Password Security Checker',
     category: 'Security Tooling · Python',
+    published: true,
     summary:
       'A lightweight Python command-line utility that evaluates passwords against five configurable character-composition and length requirements, then provides feedback on unmet rules.',
     problem:
@@ -131,12 +139,19 @@ export const projects: Project[] = [
     limitations:
       'Rule-based policy validation only. Meeting all five rules does not guarantee that a password is cryptographically secure or resistant to dictionary attacks (e.g., common pattern substitutions). The utility does not calculate mathematical entropy, estimate guessability, check against breach databases such as HaveIBeenPwned, or generate secure passwords. These capabilities are documented as potential future learning milestones.',
     status: 'Version 1 · Implemented',
+    securityImpact: {
+      focus: 'Credential Security & Input Validation',
+      impact: 'Enforces 5-point composition rules to eliminate weak passwords and reduce brute-force susceptibility.',
+      deliverable: 'Standalone Python 3 CLI Utility',
+      scope: 'Rule-based credential validation engine',
+    },
     github: 'https://github.com/RishavK1811/Password-Security-Checker',
   },
   {
     slug: 'network-scanner',
     title: 'Network Scanner',
     category: 'Security tooling · Draft',
+    published: false,
     summary: 'A structured project entry for a network discovery and service enumeration utility designed for authorized virtual lab environments.',
     problem: 'Replace this with the real user or technical problem addressed by your project.',
     objective: 'Describe the safe, authorized goal and the scope of the work.',
@@ -152,6 +167,7 @@ export const projects: Project[] = [
     slug: 'security-log-analyzer',
     title: 'Security Log Analyzer',
     category: 'Security tooling · Draft',
+    published: false,
     summary: 'A structured project entry for an event parsing utility designed to inspect authentication failures and anomaly spikes in system logs.',
     problem: 'Replace this with the real problem your tool helped you investigate.',
     objective: 'Describe what the analyzer accepts, produces, and deliberately does not do.',
@@ -167,6 +183,7 @@ export const projects: Project[] = [
     slug: 'web-security-practice-lab',
     title: 'Web Security Practice Lab',
     category: 'Learning environment · Draft',
+    published: false,
     summary: 'A structured record of controlled web security experiments focused on request validation, defensive HTTP headers, and origin boundaries.',
     problem: 'Describe the deliberately vulnerable practice environment or learning question.',
     objective: 'Clarify the authorized learning objective and responsible boundaries.',
@@ -179,6 +196,8 @@ export const projects: Project[] = [
     status: 'Draft — learning notes required',
   },
 ]
+
+export const publishedProjects: Project[] = projects.filter((project) => project.published)
 
 export const journey = [
   {

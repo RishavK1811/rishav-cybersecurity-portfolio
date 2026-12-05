@@ -1,19 +1,17 @@
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Check,
-  CheckCircle2,
   Code2,
   Copy,
   FileCode2,
-  Lock,
-  ShieldAlert,
   ShieldCheck,
-  Terminal as TerminalIcon,
+  Terminal,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { projects, type Project } from '../data/portfolio'
+import { publishedProjects, type Project } from '../data/portfolio'
 import { setProjectSeo } from '../utils/seo'
 
 type CaseSectionProps = {
@@ -35,101 +33,43 @@ function CaseSection({ num, title, id, children }: CaseSectionProps) {
   )
 }
 
-interface SecurityTakeaway {
-  focus: string
-  impact: string
-  verification: string
-  scope: string
-}
-
-function getSecurityTakeaways(project: Project): SecurityTakeaway {
-  switch (project.slug) {
-    case 'password-security-checker':
-      return {
-        focus: 'Authentication Hardening & Input Validation',
-        impact:
-          'Enforces client-side credential complexity policies to eliminate predictable, single-class passwords before database submission.',
-        verification:
-          'Deterministic 5-rule evaluation engine verifying length, uppercase, lowercase, numeric digits, and symbol diversity.',
-        scope:
-          'Standalone local CLI utility execution; zero external network exposure or persistent credential storage.',
-      }
-    case 'network-scanner':
-      return {
-        focus: 'Network Reconnaissance & Surface Discovery',
-        impact:
-          'Assists blue team asset inventory by cataloging reachable IP addresses and open listening service ports.',
-        verification:
-          'Structured TCP/UDP probe handshakes coupled with round-trip latency (RTT) measurement matrices.',
-        scope:
-          'Strictly restricted to authorized local virtual lab subnets (192.168.1.0/24); non-production target scope.',
-      }
-    case 'security-log-analyzer':
-      return {
-        focus: 'SOC Telemetry & Anomaly Detection',
-        impact:
-          'Rapidly identifies anomalous brute-force authentication attempts and privilege escalation spikes in syslog feeds.',
-        verification:
-          'High-throughput regex parsing engine correlating failed auth thresholds against temporal windows.',
-        scope:
-          'Sanitized offline Linux authentication log exports; zero interception of live production traffic.',
-      }
-    case 'web-security-practice-lab':
-      return {
-        focus: 'Application Security & Origin Hardening',
-        impact:
-          'Tests defensive HTTP headers (CSP, HSTS, CORS) and request boundary validation against injection flaws.',
-        verification:
-          'Controlled browser inspection suite validating response header enforcement and sanitization policies.',
-        scope:
-          'Isolated containerized Docker testbed built strictly for defensive educational security exercises.',
-      }
-    default:
-      return {
-        focus: project.category,
-        impact: project.summary,
-        verification: 'Structured technical approach with verified diagnostic validation.',
-        scope: 'Authorized local development and virtual lab environments only.',
-      }
-  }
-}
-
-function CodeSnippet({ code, label }: { code: string; label?: string }) {
+function CodeBlock({ code, label }: { code: string; label?: string }) {
   const [copied, setCopied] = useState(false)
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(code)
       setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
+      setTimeout(() => setCopied(false), 2000)
     } catch {
-      const textarea = document.createElement('textarea')
-      textarea.value = code
-      textarea.style.position = 'fixed'
-      textarea.style.opacity = '0'
-      document.body.appendChild(textarea)
-      textarea.select()
+      const textArea = document.createElement('textarea')
+      textArea.value = code
+      document.body.appendChild(textArea)
+      textArea.select()
       document.execCommand('copy')
-      document.body.removeChild(textarea)
+      document.body.removeChild(textArea)
       setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
+      setTimeout(() => setCopied(false), 2000)
     }
   }
 
   return (
-    <div className="code-snippet-box">
-      <div className="code-snippet-header flex items-center justify-between">
-        <span className="code-snippet-label">{label || 'Technical Specification'}</span>
+    <div className="code-block-wrapper">
+      <div className="code-block-header flex items-center justify-between">
+        <span className="code-block-label flex items-center gap-2">
+          <Terminal size={12} className="text-[#b5a0f2]" aria-hidden="true" />
+          <span>{label || 'Terminal Specification'}</span>
+        </span>
         <button
           type="button"
-          className={`copy-btn ${copied ? 'is-copied' : ''}`}
           onClick={handleCopy}
-          aria-label={copied ? 'Copied code to clipboard' : 'Copy code to clipboard'}
+          className="copy-btn"
+          aria-label={copied ? 'Copied to clipboard' : 'Copy code to clipboard'}
         >
           {copied ? (
             <>
-              <Check size={12} aria-hidden="true" />
-              <span>[ Copied! ]</span>
+              <Check size={12} className="text-emerald-400" aria-hidden="true" />
+              <span className="text-emerald-400 font-semibold">[ Copied! ]</span>
             </>
           ) : (
             <>
@@ -139,7 +79,7 @@ function CodeSnippet({ code, label }: { code: string; label?: string }) {
           )}
         </button>
       </div>
-      <pre className="case-code-block" tabIndex={0} aria-label={label || 'Code snippet'}>
+      <pre className="case-code-block" tabIndex={0}>
         <code>{code}</code>
       </pre>
     </div>
@@ -196,18 +136,34 @@ function isPlaceholder(value: unknown): boolean {
   return false
 }
 
+function getSecurityImpact(project: Project) {
+  return (
+    project.securityImpact ?? {
+      focus: project.category,
+      impact: project.summary,
+      deliverable: project.status,
+      scope: 'Authorized defensive testing scope',
+    }
+  )
+}
+
 export function ProjectDetail() {
   const { slug } = useParams()
-  const projectIndex = projects.findIndex((entry) => entry.slug === slug)
-  const project = projectIndex >= 0 ? projects[projectIndex] : undefined
+  const projectIndex = publishedProjects.findIndex((entry) => entry.slug === slug)
+  const project = projectIndex >= 0 ? publishedProjects[projectIndex] : undefined
 
-  // Circular navigation across portfolio projects
-  const prevProject =
-    projectIndex > 0 ? projects[projectIndex - 1] : projects[projects.length - 1]
-  const nextProject =
-    projectIndex >= 0 && projectIndex < projects.length - 1
-      ? projects[projectIndex + 1]
-      : projects[0]
+  // Continuous inter-project navigation when multiple published projects exist
+  const showPagination = publishedProjects.length > 1
+  const prevProject = showPagination
+    ? projectIndex > 0
+      ? publishedProjects[projectIndex - 1]
+      : publishedProjects[publishedProjects.length - 1]
+    : undefined
+  const nextProject = showPagination
+    ? projectIndex >= 0 && projectIndex < publishedProjects.length - 1
+      ? publishedProjects[projectIndex + 1]
+      : publishedProjects[0]
+    : undefined
 
   useEffect(() => {
     return setProjectSeo(project)
@@ -225,7 +181,7 @@ export function ProjectDetail() {
     )
   }
 
-  const takeaways = getSecurityTakeaways(project)
+  const impactData = getSecurityImpact(project)
 
   const hasRealProblem = !isPlaceholder(project.problem)
   const hasRealObjective = !isPlaceholder(project.objective)
@@ -309,8 +265,12 @@ export function ProjectDetail() {
           <p>{project.implementation}</p>
           {project.slug === 'password-security-checker' && (
             <>
-              <CodeSnippet
-                label="Python Rule-Evaluation Pipeline (main.py)"
+              <CodeBlock
+                label="Quick Run · Clone & Execute"
+                code="git clone https://github.com/RishavK1811/Password-Security-Checker.git && cd Password-Security-Checker && python3 main.py"
+              />
+              <CodeBlock
+                label="Python Core · 5-Rule Evaluation Pipeline (main.py)"
                 code={`# Core 5-rule evaluation pipeline (main.py)
 special_characters = "!@#$%^&*()-_=+[]{}|;:',.<>?/\`~"
 
@@ -319,10 +279,6 @@ has_upper      = any(ch.isupper() for ch in password)
 has_lower      = any(ch.islower() for ch in password)
 has_digit      = any(ch.isdigit() for ch in password)
 has_special    = any(ch in special_characters for ch in password)`}
-              />
-              <CodeSnippet
-                label="Interactive Terminal Command"
-                code="python3 main.py"
               />
             </>
           )}
@@ -389,39 +345,33 @@ has_special    = any(ch in special_characters for ch in password)`}
       <div className="case-content container">
         {/* Quick Takeaways / Security Impact Summary Box */}
         <div className="case-takeaways-card" aria-label="Quick Takeaways & Security Impact">
-          <div className="case-takeaways-header">
-            <div className="takeaways-icon-box" aria-hidden="true">
-              <ShieldCheck size={20} />
+          <div className="case-takeaways-header flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="text-[#b5a0f2]" size={18} aria-hidden="true" />
+              <span className="case-takeaways-title">Quick Takeaways &amp; Security Impact</span>
             </div>
-            <div>
-              <span className="takeaways-eyebrow">Executive Summary</span>
-              <h2 className="takeaways-title">Quick Takeaways &amp; Security Impact</h2>
-            </div>
+            <span className="takeaways-status-pill">{impactData.deliverable}</span>
           </div>
-          <div className="takeaways-grid">
+          <div className="case-takeaways-grid">
             <div className="takeaway-item">
-              <span className="takeaway-label">
-                <ShieldAlert size={14} aria-hidden="true" /> Security Focus
-              </span>
-              <p className="takeaway-value">{takeaways.focus}</p>
+              <span className="takeaway-label">Core Defense Focus</span>
+              <span className="takeaway-value">{impactData.focus}</span>
             </div>
             <div className="takeaway-item">
-              <span className="takeaway-label">
-                <CheckCircle2 size={14} aria-hidden="true" /> Defensive Impact
-              </span>
-              <p className="takeaway-value">{takeaways.impact}</p>
+              <span className="takeaway-label">Operational Impact</span>
+              <span className="takeaway-value">{impactData.impact}</span>
             </div>
             <div className="takeaway-item">
-              <span className="takeaway-label">
-                <TerminalIcon size={14} aria-hidden="true" /> Verification
-              </span>
-              <p className="takeaway-value">{takeaways.verification}</p>
+              <span className="takeaway-label">Authorized Scope</span>
+              <span className="takeaway-value">{impactData.scope}</span>
             </div>
             <div className="takeaway-item">
-              <span className="takeaway-label">
-                <Lock size={14} aria-hidden="true" /> Scope &amp; Boundary
+              <span className="takeaway-label">Primary Tooling</span>
+              <span className="takeaway-value">
+                {project.tools && project.tools.length > 0
+                  ? project.tools.join(', ')
+                  : 'Python 3, Linux CLI, Virtual Lab'}
               </span>
-              <p className="takeaway-value">{takeaways.scope}</p>
             </div>
           </div>
         </div>
@@ -445,62 +395,46 @@ has_special    = any(ch in special_characters for ch in password)`}
               </div>
               <div>
                 <h3>Lab Blueprint — Documentation in Progress</h3>
-                <span className="notice-sub">
-                  Awaiting verified lab execution &amp; source publication
-                </span>
+                <span className="notice-sub">Awaiting verified lab execution &amp; source publication</span>
               </div>
             </div>
             <div className="progress-notice-body">
               <p>
-                This entry represents an active architectural blueprint in the{' '}
-                <strong>Labs in Progress</strong> track. It is intentionally separated from
-                completed tools until full implementation and repeatable testing in an authorized
-                virtual lab are finalized.
+                This entry represents an active architectural blueprint in the <strong>Labs in Progress</strong> track. It is intentionally separated from completed tools until full implementation and repeatable testing in an authorized virtual lab are finalized.
               </p>
             </div>
-            {/* Blueprint Architecture Spec Command with Copy */}
-            <CodeSnippet
-              label="Planned Implementation Spec / Lab Command"
-              code={
-                project.slug === 'network-scanner'
-                  ? './netscan --range 192.168.1.0/24 --ports 22,80,443 --stealth'
-                  : project.slug === 'security-log-analyzer'
-                  ? 'python3 parse_logs.py --input /var/log/auth.log --threshold 5 --output report.json'
-                  : 'docker compose -f docker-compose.lab.yml up --build -d'
-              }
-            />
           </div>
         )}
       </div>
 
       {/* Case Study Inter-Project Navigation Cards */}
-      <nav className="container case-pagination" aria-label="Case study navigation">
-        <div className="case-pagination-grid">
-          <Link
-            className="case-pagination-link prev"
-            to={`/projects/${prevProject.slug}`}
-            aria-label={`Go to previous project: ${prevProject.title}`}
-          >
-            <span className="pagination-dir">
-              <ArrowLeft aria-hidden="true" size={14} /> Previous Project
-            </span>
-            <span className="pagination-title">{prevProject.title}</span>
-            <span className="pagination-meta">{prevProject.category}</span>
-          </Link>
+      {showPagination && prevProject && nextProject && (
+        <nav className="container case-pagination" aria-label="Case study navigation">
+          <div className="case-pagination-grid">
+            <Link className="case-pagination-card prev" to={`/projects/${prevProject.slug}`}>
+              <div className="pagination-card-meta">
+                <span className="pagination-dir flex items-center gap-1.5">
+                  <ArrowLeft aria-hidden="true" size={14} /> Previous Project
+                </span>
+                <span className="pagination-category">{prevProject.category}</span>
+              </div>
+              <span className="pagination-title">{prevProject.title}</span>
+              <p className="pagination-desc">{prevProject.summary}</p>
+            </Link>
 
-          <Link
-            className="case-pagination-link next"
-            to={`/projects/${nextProject.slug}`}
-            aria-label={`Go to next project: ${nextProject.title}`}
-          >
-            <span className="pagination-dir">
-              Next Project <ArrowRight aria-hidden="true" size={14} />
-            </span>
-            <span className="pagination-title">{nextProject.title}</span>
-            <span className="pagination-meta">{nextProject.category}</span>
-          </Link>
-        </div>
-      </nav>
+            <Link className="case-pagination-card next" to={`/projects/${nextProject.slug}`}>
+              <div className="pagination-card-meta justify-end">
+                <span className="pagination-category">{nextProject.category}</span>
+                <span className="pagination-dir flex items-center gap-1.5">
+                  Next Project <ArrowRight aria-hidden="true" size={14} />
+                </span>
+              </div>
+              <span className="pagination-title">{nextProject.title}</span>
+              <p className="pagination-desc">{nextProject.summary}</p>
+            </Link>
+          </div>
+        </nav>
+      )}
     </article>
   )
 }

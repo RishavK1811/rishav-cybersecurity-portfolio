@@ -1,12 +1,15 @@
-node_modules
-dist
-.DS_Store
-*.tsbuildinfo
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+
+# Environment files
 .env
-.env.local
-.env.*.local
 .env.*
 !.env.example
-node_modules/
-dist/
-.agents/
+
+# Cache & Build
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

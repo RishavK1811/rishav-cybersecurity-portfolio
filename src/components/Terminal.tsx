@@ -1,4 +1,4 @@
-import { Terminal as TerminalIcon } from 'lucide-react'
+import { Maximize2, Minimize2, Terminal as TerminalIcon } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -7,309 +7,526 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 import { Link } from 'react-router-dom'
-import { certifications, profile, projects, skills } from '../data/portfolio'
+import { profile, publishedProjects, skills, certifications } from '../data/portfolio'
+import { useReveal } from '../hooks/useReveal'
 
 interface TerminalLine {
   id: number
-  type: 'input' | 'output' | 'error' | 'system' | 'link'
+  type: 'input' | 'output' | 'error' | 'system' | 'link' | 'kv' | 'banner' | 'divider'
   content: string
+  label?: string
   href?: string
+  indent?: boolean
+  panel?: boolean
+  wideLabel?: boolean
 }
 
-const PROMPT = 'visitor@rishav-sec:~$ '
-const QUICK_COMMANDS = ['whoami', 'skills', 'projects', 'certs', 'contact', 'clear'] as const
+const PROMPT = 'rishav@soc-workstation:~$ '
+const MAX_HISTORY = 50
 
-let lineCounter = 0
+const QUICK_COMMANDS = [
+  'help',
+  'whoami',
+  'skills',
+  'projects',
+  'certs',
+  'contact',
+  'clear',
+] as const
+
+let lineIdCounter = 0
 function nextId(): number {
-  return ++lineCounter
+  return ++lineIdCounter
 }
 
-function line(type: TerminalLine['type'], content: string, href?: string): TerminalLine {
-  return { id: nextId(), type, content, href }
+function line(
+  type: TerminalLine['type'],
+  content: string,
+  options?: Pick<TerminalLine, 'href' | 'indent' | 'panel' | 'label' | 'wideLabel'>
+): TerminalLine {
+  return { id: nextId(), type, content, ...options }
 }
 
-const INITIAL_LINES: TerminalLine[] = [
-  line('system', 'Security Analyst Workstation · Interactive Portfolio Console'),
-  line('system', 'Click any command pill below or type commands into the prompt.'),
-  line('system', '──────────────────────────────────────────────────────────'),
-]
+function kv(
+  label: string,
+  content: string,
+  options?: Pick<TerminalLine, 'href' | 'panel' | 'wideLabel'>
+): TerminalLine {
+  return { id: nextId(), type: 'kv', label, content, ...options }
+}
 
-export function Terminal() {
-  const [history, setHistory] = useState<TerminalLine[]>(INITIAL_LINES)
-  const [input, setInput] = useState('')
-  const [commandHistory, setCommandHistory] = useState<string[]>([])
-  const [historyIndex, setHistoryIndex] = useState(-1)
-  const terminalBodyRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
+function divider(): TerminalLine {
+  return { id: nextId(), type: 'divider', content: '' }
+}
 
-  const scrollToBottom = useCallback(() => {
-    if (terminalBodyRef.current) {
-      terminalBodyRef.current.scrollTop = terminalBodyRef.current.scrollHeight
-    }
-  }, [])
+function lines(type: TerminalLine['type'], contents: string[]): TerminalLine[] {
+  return contents.map((c) => line(type, c))
+}
 
-  useEffect(() => {
-    scrollToBottom()
-  }, [history, scrollToBottom])
+function cmdHelp(): TerminalLine[] {
+  return [
+    line('output', ''),
+    line('system', 'Available defensive workstation commands:'),
+    divider(),
+    kv('help', 'List all available interactive commands', { wideLabel: true }),
+    kv('whoami', "Display Rishav's cybersecurity analyst summary & focus", { wideLabel: true }),
+    kv('skills', 'Display categorized security tools, protocols & skills', { wideLabel: true }),
+    kv('projects', 'List verified projects & labs with clickable case studies', { wideLabel: true }),
+    kv('certs', 'Display verified security certifications & credentials', { wideLabel: true }),
+    kv('contact', 'Show direct contact channels, email & social links', { wideLabel: true }),
+    kv('download-cv', 'Trigger immediate download of official resume / CV PDF', { wideLabel: true }),
+    kv('clear', 'Clear the terminal screen buffer', { wideLabel: true }),
+    line('output', ''),
+  ]
+}
 
-  const executeCommand = (rawCommand: string) => {
-    const trimmed = rawCommand.trim()
-    const cmd = trimmed.toLowerCase()
+function cmdWhoami(): TerminalLine[] {
+  return [
+    line('output', ''),
+    line('system', 'Analyst Identity & Defensive Profile:'),
+    divider(),
+    kv('Identity', `${profile.name} (${profile.shortName})`, { panel: true }),
+    kv('Role', profile.role, { panel: true }),
+    kv('Academic', `${profile.academicStatus} (${profile.educationPeriod})`, { panel: true }),
+    kv('Campus', profile.institution, { panel: true }),
+    kv('Summary', profile.intro, { panel: true }),
+    kv('Focus', 'Defensive Security · SOC Operations · Network Packet Triage', { panel: true }),
+    kv('Tooling', 'Python 3 · Linux CLI (Debian/Kali) · SQL · Bash · Wireshark', { panel: true }),
+    kv('Status', 'Open to cybersecurity internships & entry analyst roles', { panel: true }),
+    line('output', ''),
+  ]
+}
 
-    if (!trimmed) {
-      setHistory((prev) => [...prev, line('input', `${PROMPT}`)])
-      return
-    }
+function cmdSkills(): TerminalLine[] {
+  const output: TerminalLine[] = [
+    line('output', ''),
+    line('system', 'Categorized Security Tooling & Competency Matrix:'),
+    divider(),
+  ]
+  for (const group of skills) {
+    if (group.items.length === 0) continue
+    output.push(line('system', `[${group.title}]`))
+    output.push(line('output', group.items.join(' · '), { indent: true }))
+    output.push(line('output', ''))
+  }
+  return output
+}
 
-    setCommandHistory((prev) => [...prev, trimmed])
-    setHistoryIndex(-1)
+function cmdProjects(): TerminalLine[] {
+  const output: TerminalLine[] = [
+    line('output', ''),
+    line('system', 'Published Cybersecurity Projects:'),
+    divider(),
+  ]
 
-    const inputLine = line('input', `${PROMPT}${trimmed}`)
-
-    if (cmd === 'clear') {
-      setHistory(INITIAL_LINES)
-      return
-    }
-
-    let outputLines: TerminalLine[] = []
-
-    if (cmd === 'help') {
-      outputLines = [
-        line('output', 'Interactive Recruiter & Engineer Directory:'),
-        line('output', '  whoami     - Candidate overview, target roles & availability'),
-        line('output', '  skills     - Verified offensive & defensive security tools'),
-        line('output', '  projects   - Production tools & structured lab blueprints'),
-        line('output', '  certs      - Verified certifications with external verify links'),
-        line('output', '  contact    - Official email address and professional profiles'),
-        line('output', '  clear      - Clear terminal screen history'),
-        line('output', '  help       - Display available commands'),
-      ]
-    } else if (cmd === 'whoami') {
-      outputLines = [
-        line('output', `CANDIDATE   : ${profile.name} (${profile.shortName})`),
-        line('output', `TARGET ROLE : SOC Analyst L1 · Junior Cybersecurity Analyst · Blue Team`),
-        line('output', `ACADEMIC    : ${profile.academicStatus} · ${profile.institution}`),
-        line('output', `LOCATION    : Patna, India (Open to Relocation & Remote Roles)`),
-        line('output', `STATUS      : Available for Internships & Entry-Level Positions`),
-        line('output', `DIRECT EMAIL: ${profile.email}`),
-        line('link', `  → Email: ${profile.email}`, `mailto:${profile.email}`),
-      ]
-    } else if (cmd === 'skills') {
-      const topSkills = skills.flatMap((g) => g.items).slice(0, 8).join(', ')
-      outputLines = [
-        line('output', 'VERIFIED CYBERSECURITY ARSENAL:'),
-        line('output', '  • Defensive & SOC : Threat Intel, SIEM Triage, Event Logs, Hardening'),
-        line('output', '  • Networking      : TCP/IP, CIDR Subnetting, Wireshark, DNS, TLS/SSL'),
-        line('output', '  • Systems         : Linux (Debian/Kali), Windows Admin, Process Auditing'),
-        line('output', '  • Scripting       : Python 3, Bash, SQL, Socket Programming'),
-        line('system', `  Top indexed tools: ${topSkills}`),
-      ]
-    } else if (cmd === 'projects') {
-      outputLines = [
-        line('output', 'ACTIVE SECURITY TOOLING & LAB PROJECTS:'),
-        ...projects.map((p, idx) =>
-          line(
-            'link',
-            `  [${idx + 1}] ${p.title} (${p.category})`,
-            `/projects/${p.slug}`
-          )
-        ),
-        line('system', '  Click any project link above to open its full case study.'),
-      ]
-    } else if (cmd === 'certs' || cmd === 'certifications') {
-      outputLines = [
-        line('output', 'KEY INDUSTRY CERTIFICATIONS & CREDENTIALS:'),
-        ...certifications.slice(0, 5).map((c) =>
-          line(
-            'link',
-            `  • ${c.title} — ${c.issuer} (${c.issueDate || c.issued})`,
-            c.credentialUrl || c.url || '#certifications'
-          )
-        ),
-        line('system', '  Click any credential above to inspect verification.'),
-      ]
-    } else if (cmd === 'contact' || cmd === 'email') {
-      outputLines = [
-        line('output', 'OFFICIAL CONTACT & COORDINATES:'),
-        line('output', `  • Direct Email : ${profile.email}`),
-        line('link', `    → Open mail client: ${profile.email}`, `mailto:${profile.email}`),
-        line('output', `  • LinkedIn     : ${profile.linkedin}`),
-        line('link', `    → Visit LinkedIn Profile`, profile.linkedin),
-        line('output', `  • GitHub       : ${profile.github}`),
-        line('link', `    → Visit GitHub Profile`, profile.github),
-        line('system', '  Click any link above to connect directly.'),
-      ]
-    } else {
-      outputLines = [
-        line(
-          'error',
-          `Command not found: "${trimmed}". Click one of the buttons below or type "help".`
-        ),
-      ]
-    }
-
-    setHistory((prev) => [...prev, inputLine, ...outputLines])
+  if (publishedProjects.length === 0) {
+    output.push(line('output', 'No published projects available yet.'))
+    output.push(line('output', ''))
+    return output
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    executeCommand(input)
-    setInput('')
+  for (const p of publishedProjects) {
+    output.push(line('output', `▸ ${p.title} [${p.category}]`))
+    output.push(line('output', p.summary, { indent: true }))
+    output.push(
+      line('link', `→ Case Study & Scope: /projects/${p.slug}`, {
+        href: `/projects/${p.slug}`,
+        indent: true,
+      })
+    )
+    if (p.github) {
+      output.push(
+        line('link', `→ GitHub Source Code: ${p.github}`, {
+          href: p.github,
+          indent: true,
+        })
+      )
+    }
+    output.push(line('output', ''))
   }
 
-  const handleKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      if (commandHistory.length === 0) return
-      const nextIndex = historyIndex === -1 ? commandHistory.length - 1 : Math.max(0, historyIndex - 1)
-      setHistoryIndex(nextIndex)
-      setInput(commandHistory[nextIndex] ?? '')
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      if (historyIndex === -1) return
-      const nextIndex = historyIndex + 1
-      if (nextIndex >= commandHistory.length) {
-        setHistoryIndex(-1)
-        setInput('')
-      } else {
-        setHistoryIndex(nextIndex)
-        setInput(commandHistory[nextIndex] ?? '')
-      }
+  return output
+}
+
+function cmdCerts(): TerminalLine[] {
+  const output: TerminalLine[] = [
+    line('output', ''),
+    line('system', 'Verified Credentials & Certifications:'),
+    divider(),
+  ]
+
+  if (certifications.length === 0) {
+    output.push(line('output', 'No certifications published yet.'))
+    output.push(line('output', ''))
+    return output
+  }
+
+  for (const cert of certifications) {
+    const dateStr = cert.issueDate ? ` (${cert.issueDate})` : ''
+    output.push(line('output', `▸ ${cert.title}${dateStr}`))
+    output.push(
+      line(
+        'output',
+        `Issuer: ${cert.issuer}${cert.credentialId ? ` · Credential ID: ${cert.credentialId}` : ''}`,
+        { indent: true }
+      )
+    )
+    const targetUrl = cert.credentialUrl || cert.url
+    if (targetUrl) {
+      output.push(
+        line('link', `→ Verify Online: ${targetUrl}`, {
+          href: targetUrl,
+          indent: true,
+        })
+      )
     }
+    output.push(line('output', ''))
+  }
+
+  return output
+}
+
+function cmdContact(): TerminalLine[] {
+  const output: TerminalLine[] = [
+    line('output', ''),
+    line('system', 'Contact Coordinates & Transmission Channels:'),
+    divider(),
+  ]
+
+  if (profile.email) {
+    output.push(kv('Email', profile.email, { href: `mailto:${profile.email}`, panel: true }))
+  } else {
+    output.push(kv('Email', '[Direct Web3Forms transmission form active below]', { panel: true }))
+  }
+
+  if (profile.github) {
+    output.push(kv('GitHub', profile.github, { href: profile.github, panel: true }))
+  }
+  if (profile.linkedin) {
+    output.push(kv('LinkedIn', profile.linkedin, { href: profile.linkedin, panel: true }))
+  }
+
+  output.push(
+    kv('Form', 'Transmit message via #contact section below', {
+      href: '#contact',
+      panel: true,
+    })
+  )
+  output.push(line('output', ''))
+  return output
+}
+
+function cmdDownloadCv(): TerminalLine[] {
+  const resumeUrl = profile.resumePath || '/resume.pdf'
+  const anchor = document.createElement('a')
+  anchor.href = resumeUrl
+  anchor.download = 'Rishav_Kumar_CV.pdf'
+  document.body.appendChild(anchor)
+  anchor.click()
+  document.body.removeChild(anchor)
+
+  return lines('output', [
+    '',
+    '  [+] Executing: GET /resume.pdf -> Rishav_Kumar_CV.pdf',
+    '  [+] Status: 200 OK (Packet stream verified)',
+    '  [+] Download initiated successfully. Check your browser downloads.',
+    '',
+  ])
+}
+
+function executeCommand(raw: string): TerminalLine[] {
+  const trimmed = raw.trim()
+  if (!trimmed) return []
+
+  const lower = trimmed.toLowerCase()
+
+  switch (lower) {
+    case 'help':
+      return cmdHelp()
+    case 'whoami':
+      return cmdWhoami()
+    case 'skills':
+      return cmdSkills()
+    case 'projects':
+      return cmdProjects()
+    case 'certs':
+    case 'certifications':
+      return cmdCerts()
+    case 'contact':
+    case 'cat contact.txt':
+    case 'contacts':
+      return cmdContact()
+    case 'download-cv':
+    case 'cv':
+    case 'resume':
+      return cmdDownloadCv()
+    case 'clear':
+      return []
+    default:
+      return [
+        line('error', `command not found: "${trimmed}". Type "help" or click quick-run chips above.`),
+      ]
+  }
+}
+
+function getWelcomeBanner(): TerminalLine[] {
+  return [
+    line(
+      'banner',
+      [
+        'RISHAV-SEC SOC WORKSTATION v5.19.0-defensive-amd64 (tty1)',
+        'Status: ONLINE // DEFENSIVE_SOC_MODE',
+        'Type "help" or tap quick-run command chips to explore telemetry',
+      ].join('\n')
+    ),
+  ]
+}
+
+function renderTerminalLink(href: string, content: string) {
+  if (href.startsWith('/')) {
+    return (
+      <Link to={href} className="terminal-link">
+        {content}
+      </Link>
+    )
   }
 
   return (
-    <div
-      className="mini-terminal-wrapper bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-lg overflow-hidden shadow-2xl font-mono text-xs w-full"
-      onClick={() => inputRef.current?.focus()}
+    <a
+      href={href}
+      target={href.startsWith('#') ? undefined : '_blank'}
+      rel={href.startsWith('#') ? undefined : 'noreferrer'}
+      className="terminal-link"
     >
-      {/* Window Header */}
-      <div className="terminal-header flex items-center justify-between px-3.5 py-2.5 bg-slate-950/80 border-b border-slate-800 select-none">
-        <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-full bg-red-500/90 inline-block" aria-hidden="true" />
-          <span className="w-3 h-3 rounded-full bg-yellow-500/90 inline-block" aria-hidden="true" />
-          <span className="w-3 h-3 rounded-full bg-green-500/90 inline-block" aria-hidden="true" />
-          <span className="terminal-title text-slate-400 font-semibold text-[11px] ml-1.5 flex items-center gap-1.5">
-            <TerminalIcon size={12} className="text-emerald-400" aria-hidden="true" />
-            workstation@rishav-sec:~$
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5 text-[10px] text-emerald-400 font-mono">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-          <span>READY · INTERACTIVE</span>
-        </div>
-      </div>
-
-      {/* Terminal Output Body - Fixed HUD height eliminates page layout shift */}
-      <div
-        ref={terminalBodyRef}
-        className="terminal-hud terminal-body p-3.5 sm:p-4 min-h-[240px] max-h-[280px] overflow-y-auto space-y-1.5 text-slate-300 leading-relaxed scrollbar-thin"
-        tabIndex={0}
-        role="region"
-        aria-label="Interactive cybersecurity terminal console"
-      >
-        {history.map((l) => {
-          if (l.type === 'input') {
-            return (
-              <div key={l.id} className="text-emerald-400 font-semibold break-all">
-                {l.content}
-              </div>
-            )
-          }
-          if (l.type === 'error') {
-            return (
-              <div key={l.id} className="text-rose-400 break-all">
-                {l.content}
-              </div>
-            )
-          }
-          if (l.type === 'system') {
-            return (
-              <div key={l.id} className="text-slate-500 break-all text-[11px]">
-                {l.content}
-              </div>
-            )
-          }
-          if (l.type === 'link' && l.href) {
-            const isExternal = l.href.startsWith('http') || l.href.startsWith('mailto:')
-            return (
-              <div key={l.id} className="break-all">
-                {isExternal ? (
-                  <a
-                    href={l.href}
-                    target={l.href.startsWith('http') ? '_blank' : undefined}
-                    rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className="text-cyan-400 hover:text-cyan-300 hover:underline font-semibold"
-                  >
-                    {l.content} ↗
-                  </a>
-                ) : (
-                  <Link
-                    to={l.href}
-                    className="text-cyan-400 hover:text-cyan-300 hover:underline font-semibold"
-                  >
-                    {l.content} ↗
-                  </Link>
-                )}
-              </div>
-            )
-          }
-          return (
-            <div key={l.id} className="text-slate-300 whitespace-pre-wrap break-all">
-              {l.content}
-            </div>
-          )
-        })}
-      </div>
-
-      {/* Quick Click Command Pills for Non-Technical HRs */}
-      <div className="terminal-chips flex flex-wrap items-center gap-1.5 px-3 py-2 bg-slate-950/60 border-t border-slate-800/80">
-        <span className="text-[10px] text-slate-400 font-semibold uppercase mr-1 select-none">
-          CLICK TO RUN:
-        </span>
-        {QUICK_COMMANDS.map((chip) => (
-          <button
-            key={chip}
-            type="button"
-            className="text-[10.5px] px-2 py-0.5 rounded bg-slate-800/90 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-300 border border-slate-700/80 hover:border-cyan-500/60 transition-all font-mono font-semibold"
-            onClick={(e) => {
-              e.stopPropagation()
-              executeCommand(chip)
-              inputRef.current?.focus()
-            }}
-          >
-            {chip}
-          </button>
-        ))}
-      </div>
-
-      {/* Active Input Line */}
-      <form
-        onSubmit={handleSubmit}
-        className="terminal-input-row flex items-center px-3.5 py-2.5 bg-slate-950/90 border-t border-slate-800"
-      >
-        <span className="text-emerald-400 font-semibold select-none mr-2 whitespace-nowrap">
-          {PROMPT}
-        </span>
-        <div className="relative flex-1 flex items-center">
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            className="w-full bg-transparent text-slate-100 outline-none font-mono text-base md:text-xs caret-transparent"
-            autoComplete="off"
-            spellCheck="false"
-            aria-label="Terminal command line input"
-          />
-          {/* Custom Blinking Cursor Effect */}
-          <span
-            className="terminal-blinking-cursor inline-block w-2 h-3.5 bg-emerald-400 animate-pulse ml-0.5 pointer-events-none"
-            aria-hidden="true"
-          />
-        </div>
-      </form>
-    </div>
+      {content}
+    </a>
   )
 }
+
+export function Terminal() {
+  const [history, setHistory] = useState<TerminalLine[]>(getWelcomeBanner)
+  const [input, setInput] = useState('')
+  const [cmdHistory, setCmdHistory] = useState<string[]>([])
+  const [historyIndex, setHistoryIndex] = useState(-1)
+  const [isCollapsed, setIsCollapsed] = useState(false)
+  const { ref, revealed } = useReveal<HTMLElement>()
+
+  const inputRef = useRef<HTMLInputElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
+  }, [history])
+
+  const focusInput = useCallback(() => {
+    inputRef.current?.focus()
+  }, [])
+
+  const runCommand = useCallback((cmdString: string) => {
+    const trimmed = cmdString.trim()
+    const inputLine = line('input', `${PROMPT}${trimmed}`)
+
+    if (trimmed) {
+      setCmdHistory((prev) => {
+        const filtered = prev.filter((c) => c !== trimmed)
+        return [...filtered, trimmed].slice(-MAX_HISTORY)
+      })
+    }
+
+    if (trimmed.toLowerCase() === 'clear') {
+      setHistory([])
+      setInput('')
+      setHistoryIndex(-1)
+      return
+    }
+
+    const output = executeCommand(trimmed)
+    setHistory((prev) => [...prev, inputLine, ...output])
+    setInput('')
+    setHistoryIndex(-1)
+  }, [])
+
+  const handleSubmit = useCallback(() => {
+    runCommand(input)
+  }, [input, runCommand])
+
+  const handleKeyDown = useCallback(
+    (e: ReactKeyboardEvent<HTMLInputElement>) => {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        handleSubmit()
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        if (cmdHistory.length === 0) return
+        const newIndex =
+          historyIndex === -1
+            ? cmdHistory.length - 1
+            : Math.max(0, historyIndex - 1)
+        setHistoryIndex(newIndex)
+        setInput(cmdHistory[newIndex])
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        if (historyIndex === -1) return
+        const newIndex = historyIndex + 1
+        if (newIndex >= cmdHistory.length) {
+          setHistoryIndex(-1)
+          setInput('')
+        } else {
+          setHistoryIndex(newIndex)
+          setInput(cmdHistory[newIndex])
+        }
+      } else if (e.key === 'l' && e.ctrlKey) {
+        e.preventDefault()
+        setHistory([])
+      }
+    },
+    [handleSubmit, cmdHistory, historyIndex]
+  )
+
+  return (
+    <section
+      ref={ref}
+      className={`terminal-section container reveal-section ${revealed ? 'is-revealed' : ''}`}
+      aria-label="Interactive Cybersecurity Terminal"
+    >
+      <div className="interactive-terminal">
+        {/* Terminal Header Bar */}
+        <div className="terminal-titlebar">
+          <div className="terminal-titlebar-left flex items-center gap-3">
+            <div className="terminal-titlebar-dots" aria-hidden="true">
+              <span className="terminal-dot terminal-dot-red" />
+              <span className="terminal-dot terminal-dot-yellow" />
+              <span className="terminal-dot terminal-dot-green" />
+            </div>
+            <span className="terminal-titlebar-text flex items-center gap-2">
+              <TerminalIcon size={13} className="text-emerald-400" aria-hidden="true" />
+              <span>rishav@soc-workstation:~</span>
+            </span>
+          </div>
+
+          <div className="terminal-titlebar-actions flex items-center gap-3">
+            {/* Green status indicator dot (ONLINE // DEFENSIVE_SOC_MODE) */}
+            <div className="terminal-status-badge" aria-label="System status online defensive soc mode">
+              <span className="terminal-status-dot" aria-hidden="true" />
+              <span className="terminal-status-text">ONLINE // DEFENSIVE_SOC_MODE</span>
+            </div>
+
+            <button
+              type="button"
+              className="terminal-titlebar-btn"
+              onClick={() => setIsCollapsed((c) => !c)}
+              aria-label={isCollapsed ? 'Expand terminal' : 'Collapse terminal'}
+              title={isCollapsed ? 'Expand terminal' : 'Collapse terminal'}
+            >
+              {isCollapsed ? <Maximize2 size={12} aria-hidden="true" /> : <Minimize2 size={12} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Quick Command Chips */}
+        {!isCollapsed && (
+          <div className="terminal-quick-chips" role="group" aria-label="Quick terminal commands">
+            <span className="terminal-chips-label">Quick Run:</span>
+            {QUICK_COMMANDS.map((cmd) => (
+              <button
+                key={cmd}
+                type="button"
+                className="terminal-chip-btn"
+                onClick={() => {
+                  runCommand(cmd)
+                  focusInput()
+                }}
+              >
+                ${cmd}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Terminal Body */}
+        {!isCollapsed && (
+          <div
+            ref={scrollRef}
+            className="terminal-body"
+            onClick={focusInput}
+            role="log"
+            aria-label="Terminal command execution output"
+            aria-live="polite"
+          >
+            {history.map((entry) => {
+              if (entry.type === 'divider') {
+                return <div key={entry.id} className="terminal-divider" aria-hidden="true" />
+              }
+
+              if (entry.type === 'banner') {
+                return (
+                  <div key={entry.id} className="terminal-banner">
+                    {entry.content}
+                  </div>
+                )
+              }
+
+              if (entry.type === 'kv') {
+                return (
+                  <div
+                    key={entry.id}
+                    className={`terminal-kv-row ${entry.panel ? 'is-panel' : ''} ${
+                      entry.wideLabel ? 'is-wide-label' : ''
+                    }`}
+                  >
+                    <span className="terminal-kv-label">{entry.label}</span>
+                    <span className="terminal-kv-sep" aria-hidden="true">:</span>
+                    <span className="terminal-kv-value">
+                      {entry.href ? renderTerminalLink(entry.href, entry.content) : entry.content}
+                    </span>
+                  </div>
+                )
+              }
+
+              return (
+                <div
+                  key={entry.id}
+                  className={`terminal-line terminal-line-${entry.type} ${
+                    entry.indent ? 'is-indented' : ''
+                  }`}
+                >
+                  {entry.type === 'link' && entry.href ? (
+                    renderTerminalLink(entry.href, entry.content)
+                  ) : (
+                    <span>{entry.content}</span>
+                  )}
+                </div>
+              )
+            })}
+
+            {/* Prompt & Input Line */}
+            <div className="terminal-input-line">
+              <span className="terminal-prompt" aria-hidden="true">
+                {PROMPT}
+              </span>
+              <input
+                ref={inputRef}
+                type="text"
+                className="terminal-input"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                spellCheck={false}
+                autoComplete="off"
+                autoCapitalize="off"
+                aria-label="Terminal command prompt"
+                placeholder="type 'help' or tap a chip..."
+              />
+              <span className="terminal-cursor" aria-hidden="true" />
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+// Alias export for versatility
+export { Terminal as InteractiveTerminal }

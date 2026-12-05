@@ -1,10 +1,11 @@
-import { AlertTriangle, FolderGit2, Home, Mail } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, FolderGit2, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { setNotFoundSeo } from '../utils/seo'
 
 export function NotFound() {
   const location = useLocation()
+  const attemptedPath = location.pathname + location.search + location.hash
   const [timestamp, setTimestamp] = useState<string>('')
 
   useEffect(() => {
@@ -13,67 +14,84 @@ export function NotFound() {
   }, [])
 
   return (
-    <section className="page-section container not-found-page">
-      <div className="diagnostic-terminal" role="alert" aria-live="assertive">
-        {/* Terminal Titlebar */}
-        <div className="diagnostic-header flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="terminal-dot terminal-dot-red" aria-hidden="true" />
-            <span className="terminal-dot terminal-dot-yellow" aria-hidden="true" />
-            <span className="terminal-dot terminal-dot-green" aria-hidden="true" />
-            <span className="diagnostic-title ml-1">GATEWAY // PACKET_INSPECTION_FAILURE</span>
+    <main className="page-section container not-found-container" id="main-content">
+      <div className="not-found-card" role="alert" aria-live="assertive">
+        {/* Terminal Header */}
+        <div className="not-found-titlebar">
+          <div className="terminal-titlebar-left">
+            <div className="terminal-titlebar-dots" aria-hidden="true">
+              <span className="terminal-dot terminal-dot-red" />
+              <span className="terminal-dot terminal-dot-yellow" />
+              <span className="terminal-dot terminal-dot-green" />
+            </div>
+            <span className="terminal-titlebar-text">sys-diagnostics@soc-workstation: ~</span>
           </div>
-          <div className="diagnostic-status-pill">
-            <span className="diagnostic-status-dot" aria-hidden="true" />
-            <span>DROP_RULE: ACTIVE</span>
+
+          <div className="not-found-status-badge">
+            <span className="not-found-status-dot" aria-hidden="true" />
+            <span>ROUTE_FAILED // 404</span>
           </div>
         </div>
 
-        {/* Diagnostic Card Body */}
-        <div className="diagnostic-body">
-          {/* Terminal Alert Banner */}
-          <div className="diagnostic-alert-banner">
-            <AlertTriangle className="diagnostic-alert-icon" aria-hidden="true" size={24} />
-            <div>
-              <h1 className="diagnostic-alert-code">[!] ERROR 404: PACKET_DROPPED // ROUTE_UNREACHABLE</h1>
-              <p className="diagnostic-alert-desc">
-                The requested URL path failed packet routing inspection and does not resolve to an active endpoint.
-              </p>
+        {/* Diagnostic Screen Body */}
+        <div className="not-found-body">
+          {/* Cyber Alert Banner */}
+          <div className="not-found-alert-banner">
+            <AlertTriangle className="not-found-alert-icon" size={18} aria-hidden="true" />
+            <span>[!] ERROR 404: PACKET_DROPPED // ROUTE_UNREACHABLE</span>
+          </div>
+
+          {/* Monospace Telemetry Diagnostic Log */}
+          <div className="not-found-log-block" role="region" aria-label="Route diagnostic telemetry">
+            <div className="not-found-log-line">
+              <span className="not-found-log-key">TIMESTAMP   :</span>
+              <span className="not-found-log-val">{timestamp || 'RECORDING_EVENT...'}</span>
+            </div>
+            <div className="not-found-log-line">
+              <span className="not-found-log-key">CLIENT_IP   :</span>
+              <span className="not-found-log-val">127.0.0.1 (LOCALHOST_INTERFACE)</span>
+            </div>
+            <div className="not-found-log-line not-found-log-target">
+              <span className="not-found-log-key">TARGET_PATH :</span>
+              <span className="not-found-log-val highlight-path">{attemptedPath || '/'}</span>
+            </div>
+            <div className="not-found-log-line">
+              <span className="not-found-log-key">STATUS_CODE :</span>
+              <span className="not-found-log-val status-dropped">404 (RESOURCE_NOT_FOUND)</span>
+            </div>
+            <div className="not-found-log-line">
+              <span className="not-found-log-key">DIAGNOSIS   :</span>
+              <span className="not-found-log-val">Requested URI route does not exist in portfolio routing table.</span>
+            </div>
+            <div className="not-found-log-line">
+              <span className="not-found-log-key">FIREWALL_OP :</span>
+              <span className="not-found-log-val status-secure">Inspection complete. Packet dropped cleanly; system operational.</span>
             </div>
           </div>
 
-          {/* Monospace Diagnostic Log Block */}
-          <div className="diagnostic-log-block">
-            <div className="diagnostic-log-header flex items-center justify-between">
-              <span>SYSTEM DIAGNOSTIC LOG</span>
-              <span>PROTOCOL: HTTPS/TLS</span>
+          {/* Primary Action Button & Quick-Jump Links */}
+          <div className="not-found-actions-group">
+            <div className="not-found-actions-row">
+              <Link className="button not-found-primary-btn" to="/">
+                <ArrowLeft aria-hidden="true" size={16} />
+                <span>[ Return to Base (/) ]</span>
+              </Link>
             </div>
-            <pre className="diagnostic-log-content">
-              <code>
-                <span className="log-line"><span className="log-key">[TIMESTAMP]</span>       : {timestamp || '2026-11-07T13:45:00.000Z'}</span>{'\n'}
-                <span className="log-line"><span className="log-key">[ATTEMPTED_ROUTE]</span>  : <span className="log-route">{location.pathname}</span></span>{'\n'}
-                <span className="log-line"><span className="log-key">[STATUS_CODE]</span>      : <span className="log-error">404 NOT_FOUND</span></span>{'\n'}
-                <span className="log-line"><span className="log-key">[GATEWAY_ACTION]</span>   : <span className="log-warn">SIG_DROP_PACKET</span></span>{'\n'}
-                <span className="log-line"><span className="log-key">[DIAGNOSTIC_MSG]</span>   : Requested resource does not match any valid route table on this host.</span>{'\n'}
-                <span className="log-line"><span className="log-key">[RECOMMENDATION]</span>   : Reroute execution to authenticated core index or verified security anchors.</span>
-              </code>
-            </pre>
-          </div>
 
-          {/* Action Row */}
-          <div className="diagnostic-actions flex flex-wrap items-center gap-3">
-            <Link className="button diagnostic-btn-primary" to="/" aria-label="Return to portfolio home">
-              <Home aria-hidden="true" size={16} /> [ Return to Base (/) ]
-            </Link>
-            <Link className="button button-quiet" to="/#projects" aria-label="Browse verified cybersecurity projects">
-              <FolderGit2 aria-hidden="true" size={16} /> Verified Projects
-            </Link>
-            <Link className="button button-quiet" to="/#contact" aria-label="Contact security analyst">
-              <Mail aria-hidden="true" size={16} /> Contact Analyst
-            </Link>
+            <div className="not-found-quick-links" aria-label="Quick navigation links">
+              <span className="not-found-quick-label">QUICK RE-ROUTING:</span>
+              <Link className="not-found-quick-chip" to="/#projects">
+                <FolderGit2 aria-hidden="true" size={14} />
+                <span>Browse Projects (#projects)</span>
+              </Link>
+              <Link className="not-found-quick-chip" to="/#contact">
+                <Send aria-hidden="true" size={14} />
+                <span>Security Contact (#contact)</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-    </section>
+    </main>
   )
 }

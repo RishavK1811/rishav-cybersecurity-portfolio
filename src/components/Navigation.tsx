@@ -1,16 +1,21 @@
-import { FileDown, FileText, Menu, X } from 'lucide-react'
+import { FileDown, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { homeHashHref, navItems, profile } from '../data/portfolio'
 
 export function Navigation() {
   const [open, setOpen] = useState(false)
-  const [scrollProgress, setScrollProgress] = useState(0)
+  const [isScrolled, setIsScrolled] = useState(() =>
+    typeof window !== 'undefined' ? window.scrollY > 12 : false
+  )
   const [activeSection, setActiveSection] = useState<string>('')
   const menuToggleRef = useRef<HTMLButtonElement>(null)
   const menuPanelRef = useRef<HTMLDivElement>(null)
+  const progressRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
-  const hasResume = Boolean(profile.resumePath)
+
+  const resumeUrl = profile.resumePath
+  const hasResume = Boolean(resumeUrl)
 
   const returnFocusToToggle = () => {
     menuToggleRef.current?.focus({ preventScroll: true })
@@ -25,7 +30,40 @@ export function Navigation() {
     setOpen(false)
   }
 
-  // Active section scroll-spy using IntersectionObserver
+  // Smooth 60/120fps Scroll Progress & Scrolled-State Tracker
+  useEffect(() => {
+    let ticking = false
+
+    const updateScrollState = () => {
+      setIsScrolled(window.scrollY > 12)
+      const el = progressRef.current
+      if (el) {
+        const doc = document.documentElement
+        const scrollHeight = doc.scrollHeight - window.innerHeight
+        const progress = scrollHeight > 0 ? Math.min(Math.max(window.scrollY / scrollHeight, 0), 1) : 0
+        el.style.transform = `scaleX(${progress})`
+      }
+      ticking = false
+    }
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScrollState)
+        ticking = true
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    updateScrollState()
+
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [location.pathname])
+
+  // Active Section Scroll-Spy via IntersectionObserver & Scroll Boundaries
   useEffect(() => {
     if (location.pathname !== '/') {
       setActiveSection('')
@@ -33,62 +71,51 @@ export function Navigation() {
     }
 
     const sectionIds = navItems.map((item) => item.href.replace('#', ''))
-    const sectionElements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el))
-
-    if (sectionElements.length === 0) return
-
-    // Track intersecting entries to select the most relevant active section
-    const visibleEntries = new Map<string, IntersectionObserverEntry>()
+    const visibleMap = new Map<string, number>()
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            visibleEntries.set(entry.target.id, entry)
+            visibleMap.set(entry.target.id, entry.intersectionRatio)
           } else {
-            visibleEntries.delete(entry.target.id)
+            visibleMap.delete(entry.target.id)
           }
         })
 
-        // Edge case: top of the page (Hero section), no section link is active
-        if (window.scrollY < 120) {
-          setActiveSection('')
-          return
-        }
-
-        // Edge case: scrolled to the bottom of the page, activate the last section (#contact)
-        const docEl = document.documentElement
-        if (window.innerHeight + window.scrollY >= docEl.scrollHeight - 60) {
-          setActiveSection('contact')
-          return
-        }
-
-        // Pick the visible section closest to the top of the viewport (below 74px navbar)
-        const active = Array.from(visibleEntries.values()).sort(
-          (a, b) => Math.abs(a.boundingClientRect.top - 80) - Math.abs(b.boundingClientRect.top - 80)
-        )[0]
-
-        if (active) {
-          setActiveSection(active.target.id)
+        if (visibleMap.size > 0) {
+          let bestId = ''
+          let maxRatio = -1
+          for (const [id, ratio] of visibleMap.entries()) {
+            if (ratio > maxRatio) {
+              maxRatio = ratio
+              bestId = id
+            }
+          }
+          if (bestId) {
+            setActiveSection(`#${bestId}`)
+          }
         }
       },
       {
-        rootMargin: '-74px 0px -40% 0px',
-        threshold: [0, 0.1, 0.25],
+        rootMargin: '-80px 0px -40% 0px',
+        threshold: [0.1, 0.25, 0.5, 0.75],
       }
     )
 
-    sectionElements.forEach((el) => observer.observe(el))
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
 
     const handleScrollBoundaries = () => {
-      const scrollY = window.scrollY
-      const docEl = document.documentElement
-      if (scrollY < 120) {
+      const doc = document.documentElement
+      // If at very bottom of document, activate contact section
+      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 60) {
+        setActiveSection('#contact')
+      } else if (window.scrollY < 180) {
+        // At hero / very top, clear active section
         setActiveSection('')
-      } else if (window.innerHeight + scrollY >= docEl.scrollHeight - 60) {
-        setActiveSection('contact')
       }
     }
 
@@ -98,32 +125,6 @@ export function Navigation() {
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', handleScrollBoundaries)
-    }
-  }, [location.pathname])
-
-  // Smooth scroll-progress tracking via requestAnimationFrame
-  useEffect(() => {
-    let rafId: number | null = null
-
-    const handleScroll = () => {
-      if (rafId !== null) return
-      rafId = window.requestAnimationFrame(() => {
-        const docEl = document.documentElement
-        const totalScroll = docEl.scrollHeight - window.innerHeight
-        const progress = totalScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / totalScroll)) : 0
-        setScrollProgress(progress)
-        rafId = null
-      })
-    }
-
-    handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    window.addEventListener('resize', handleScroll, { passive: true })
-
-    return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId)
-      window.removeEventListener('scroll', handleScroll)
-      window.removeEventListener('resize', handleScroll)
     }
   }, [location.pathname])
 
@@ -166,101 +167,106 @@ export function Navigation() {
     }
   }, [open])
 
-  return (
-    <header
-      className="site-header"
-      style={{
-        paddingTop: 'env(safe-area-inset-top, 0px)',
-      }}
+  // Resume / CV Button (downloads file or jumps to #contact)
+  const resumeButton = hasResume ? (
+    <a
+      className="button button-small nav-resume-btn"
+      href={resumeUrl}
+      download="Rishav_Kumar_CV.pdf"
+      onClick={closeMenuForNavigation}
+      aria-label="Download Resume / CV"
     >
-      {/* 2px glowing cyber scroll-progress indicator */}
-      <div
-        className="scroll-progress-bar"
-        role="progressbar"
-        aria-hidden="true"
-        style={{ transform: `scaleX(${scrollProgress})` }}
-      />
-      <nav className="nav container" aria-label="Primary navigation">
-        <div className="brand-wrapper flex items-center gap-3">
-          <Link className="brand" to="/" onClick={closeMenuForNavigation} aria-label="Rishav home">
-            <span>{profile.shortName}</span>
-          </Link>
-          <div className="hidden sm:flex items-center gap-2 bg-slate-900/90 border border-slate-800 px-3 py-1 rounded-full w-fit">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span className="text-[11px] font-mono text-emerald-400 uppercase tracking-wider">
-              Available for SOC &amp; Blue Team Roles
-            </span>
-          </div>
-        </div>
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={open}
-          aria-controls="main-navigation"
-          onClick={() => setOpen((current) => !current)}
-          ref={menuToggleRef}
-        >
-          {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
-        </button>
+      <FileDown aria-hidden="true" size={14} />
+      <span>Resume / CV</span>
+    </a>
+  ) : (
+    <Link
+      className="button button-small nav-resume-btn"
+      to={homeHashHref(location.pathname, '#contact')}
+      onClick={closeMenuForNavigation}
+      aria-label="Request Resume / CV"
+    >
+      <FileDown aria-hidden="true" size={14} />
+      <span>Resume / CV</span>
+    </Link>
+  )
+
+  const hasSolidHeader = isScrolled || open
+
+  return (
+    <>
+      <header
+        className={`site-header z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
+          hasSolidHeader
+            ? 'is-scrolled bg-[#070a0f]/95 backdrop-blur-lg border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.65)]'
+            : 'bg-[#070a0f]/80 backdrop-blur-md border-white/[0.06] shadow-none'
+        }`}
+      >
+        {/* 2px glowing cyber scroll-progress indicator */}
         <div
-          className={`nav-backdrop ${open ? 'is-open' : ''}`}
-          aria-hidden="true"
-          onClick={dismissMenu}
+          ref={progressRef}
+          className="scroll-progress-bar"
+          role="progressbar"
+          aria-label="Page scroll progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
         />
-        <div
-          id="main-navigation"
-          ref={menuPanelRef}
-          className={`nav-panel ${open ? 'is-open' : ''}`}
-          style={{
-            paddingBottom: 'calc(18px + env(safe-area-inset-bottom, 0px))',
-          }}
-        >
-          <div className="nav-links flex items-center">
-            {navItems.map((item) => {
-              const sectionId = item.href.replace('#', '')
-              const isActive = location.pathname === '/' && activeSection === sectionId
-              return (
-                <Link
-                  key={item.href}
-                  to={homeHashHref(location.pathname, item.href)}
-                  onClick={closeMenuForNavigation}
-                  className={isActive ? 'is-active' : undefined}
-                  aria-current={isActive ? 'location' : undefined}
-                >
-                  <span>{item.label}</span>
-                  {isActive && <span className="nav-active-dot" aria-hidden="true" />}
-                </Link>
-              )
-            })}
+
+        <nav className="nav container" aria-label="Primary navigation">
+          <div className="brand-wrapper flex items-center gap-3">
+            <Link className="brand" to="/" onClick={closeMenuForNavigation} aria-label="Rishav home">
+              <span>{profile.shortName}</span>
+            </Link>
+            {profile.statusMessage && (
+              <div className="nav-status-pill" aria-hidden="true">
+                <span className="nav-status-dot" />
+                <span>{profile.statusMessage}</span>
+              </div>
+            )}
           </div>
-          <div className="flex items-center gap-1.5">
-            <a
-              className="nav-cv-cyan-btn flex items-center gap-1.5"
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMenuForNavigation}
-              aria-label="View Rishav Kumar's Cybersecurity Resume in new tab"
-            >
-              <FileText aria-hidden="true" size={14} />
-              <span>View Resume ↗</span>
-            </a>
-            <a
-              className="p-1.5 text-slate-400 hover:text-cyan-300 border border-slate-700/70 hover:border-cyan-500/50 rounded transition-colors"
-              href="/resume.pdf"
-              download="Rishav_Kumar_Cybersecurity_Resume.pdf"
-              aria-label="Download Resume PDF file"
-              title="Download PDF"
-            >
-              <FileDown aria-hidden="true" size={14} />
-            </a>
+
+          <button
+            className="menu-toggle"
+            type="button"
+            aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={open}
+            aria-controls="main-navigation"
+            onClick={() => setOpen((current) => !current)}
+            ref={menuToggleRef}
+          >
+            {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
+          </button>
+
+          <div id="main-navigation" ref={menuPanelRef} className={`nav-panel ${open ? 'is-open' : ''}`}>
+            <div className="nav-links flex items-center">
+              {navItems.map((item) => {
+                const isActive = location.pathname === '/' && activeSection === item.href
+                return (
+                  <Link
+                    key={item.href}
+                    to={homeHashHref(location.pathname, item.href)}
+                    onClick={closeMenuForNavigation}
+                    className={isActive ? 'is-active' : ''}
+                    aria-current={isActive ? 'location' : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              })}
+            </div>
+
+            {/* Compact, prominent Resume / CV Action */}
+            {resumeButton}
           </div>
-        </div>
-      </nav>
-    </header>
+        </nav>
+      </header>
+
+      {/* Persistent mobile backdrop outside header stacking/backdrop root */}
+      <div
+        className={`nav-backdrop ${open ? 'is-open' : ''}`}
+        aria-hidden="true"
+        onClick={dismissMenu}
+      />
+    </>
   )
 }

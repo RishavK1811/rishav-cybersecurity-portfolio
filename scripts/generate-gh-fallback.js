@@ -11,11 +11,7 @@ const robotsPath = path.join(distDir, 'robots.txt')
 
 const isGitHubPages = process.env.GITHUB_PAGES === 'true'
 const customSiteUrl = process.env.SITE_URL?.replace(/\/+$/, '')
-const siteUrl =
-  customSiteUrl ||
-  (isGitHubPages
-    ? 'https://rishavk1811.github.io/rishav-cybersecurity-portfolio'
-    : 'https://rishavkumarportfolio.vercel.app')
+const siteUrl = customSiteUrl || (isGitHubPages ? 'https://rishavk1811.github.io/rishav-cybersecurity-portfolio' : '')
 
 // 1. GitHub Pages 404 Fallback for client-side deep routing
 if (isGitHubPages) {
@@ -31,7 +27,7 @@ if (isGitHubPages) {
   }
 }
 
-// 2. Discover published projects from portfolio.ts (excluding drafts and blueprint placeholders)
+// 2. Discover published projects from portfolio.ts (honoring `published: true|false`)
 function getPublishedProjectSlugs() {
   const portfolioTsPath = path.resolve(__dirname, '../src/data/portfolio.ts')
   const content = fs.readFileSync(portfolioTsPath, 'utf8')
@@ -39,6 +35,13 @@ function getPublishedProjectSlugs() {
   const published = []
   for (const block of blocks) {
     const slug = block.split("'")[0]
+    const publishedMatch = block.match(/published:\s*(true|false)/)
+    if (publishedMatch) {
+      if (publishedMatch[1] === 'true') {
+        published.push(slug)
+      }
+      continue
+    }
     const statusMatch = block.match(/status:\s*'([^']+)'/)
     const status = statusMatch ? statusMatch[1].toLowerCase() : ''
     const isDraft =
