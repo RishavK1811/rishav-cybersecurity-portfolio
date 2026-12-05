@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   Code2,
   Cpu,
@@ -9,10 +10,11 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, useState } from 'react'
 import { skills } from '../data/portfolio'
-import { useReveal } from '../hooks/useReveal'
 import { SectionHeading } from './SectionHeading'
+import { MotionReveal } from './ui/MotionReveal'
+import { SpotlightCard } from './ui/SpotlightCard'
 
 const categoryIcons: Record<string, LucideIcon> = {
   'Programming & Scripting': Code2,
@@ -36,14 +38,12 @@ const categoryIcons: Record<string, LucideIcon> = {
 export function Skills() {
   const [activeCategory, setActiveCategory] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState<string>('')
-  const activeSkills = skills.filter((group) => group.items.length > 0)
-  const { ref, revealed } = useReveal<HTMLElement>()
+  const activeSkills = useMemo(() => skills.filter((group) => group.items.length > 0), [])
 
   const totalSkillsCount = useMemo(() => {
     return activeSkills.reduce((acc, group) => acc + group.items.length, 0)
   }, [activeSkills])
 
-  // Filter tabs with live tool counts
   const filterTabs = useMemo(() => {
     return [
       { id: 'all', label: 'All Domains', count: totalSkillsCount },
@@ -55,7 +55,6 @@ export function Skills() {
     ]
   }, [activeSkills, totalSkillsCount])
 
-  // Process category and search filtering
   const filteredGroups = useMemo(() => {
     const q = searchQuery.toLowerCase().trim()
     let groups = activeSkills
@@ -80,7 +79,6 @@ export function Skills() {
       .filter((g): g is (typeof activeSkills)[number] => g !== null)
   }, [activeSkills, activeCategory, searchQuery])
 
-  // Live count of matching skills
   const matchingSkillsCount = useMemo(() => {
     const q = searchQuery.toLowerCase().trim()
     if (!q) {
@@ -100,35 +98,55 @@ export function Skills() {
   return (
     <section
       id="skills"
-      ref={ref}
-      className={`section section-surface reveal-section ${revealed ? 'is-revealed' : ''}`}
+      className="section section-surface"
       aria-labelledby="skills-title"
     >
       <div className="container">
-        <SectionHeading
-          id="skills-title"
-          eyebrow="Security Arsenal &amp; Technical Matrix"
-          title={<>Tools, concepts,<br />and defensive capabilities.</>}
-          description="A categorized matrix of practical technologies, network protocols, defensive systems, and security concepts verified through coursework, security labs, and ongoing CTF practice."
-        />
+        <MotionReveal>
+          <SectionHeading
+            id="skills-title"
+            eyebrow="Security Arsenal &amp; Technical Matrix"
+            title={
+              <>
+                Tools, concepts,
+                <br />
+                and defensive capabilities.
+              </>
+            }
+            description="A categorized matrix of practical technologies, network protocols, defensive systems, and security concepts verified through coursework, security labs, and ongoing CTF practice."
+          />
+        </MotionReveal>
 
         {activeSkills.length > 0 ? (
           <>
-            {/* Interactive Search & Domain Filter Bar */}
+            {/* Interactive Category Tabs + Sleek Dark Search Bar */}
             <div className="skills-matrix-controls">
               <div className="skills-filter-bar" role="group" aria-label="Filter skills by domain">
-                {filterTabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    className={`filter-chip ${activeCategory === tab.id ? 'is-active' : ''}`}
-                    aria-pressed={activeCategory === tab.id}
-                    onClick={() => setActiveCategory(tab.id)}
-                  >
-                    <span>{tab.label}</span>
-                    <span className="filter-count">[{tab.count}]</span>
-                  </button>
-                ))}
+                {filterTabs.map((tab) => {
+                  const isActive = activeCategory === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      className={`skills-tab-btn relative ${isActive ? 'is-active' : ''}`}
+                      aria-pressed={isActive}
+                      onClick={() => setActiveCategory(tab.id)}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="skills-active-tab"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="skills-active-tab-bg"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <span>{tab.label}</span>
+                        <span className="filter-count">{tab.count}</span>
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
 
               <div className="skills-search-row">
@@ -138,7 +156,7 @@ export function Skills() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Filter arsenal (e.g. Wireshark, Python, Linux, SOC)..."
+                    placeholder="Search tools (Wireshark, Python, Linux, SOC)..."
                     aria-label="Filter technical arsenal"
                     className="skills-search-input"
                   />
@@ -157,61 +175,72 @@ export function Skills() {
                 <div className="skills-status-pill" aria-live="polite">
                   <span className="skills-status-dot" aria-hidden="true" />
                   <span>
-                    {searchQuery.trim()
-                      ? `${matchingSkillsCount} MATCHES FOUND`
-                      : `${totalSkillsCount} ARSENAL NODES VERIFIED`}
+                    {searchQuery.trim() || activeCategory !== 'all'
+                      ? `${matchingSkillsCount} / ${totalSkillsCount} MATCHED`
+                      : `${totalSkillsCount} CAPABILITIES INDEXED`}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Categorized Security Matrix Grid */}
+            {/* Smooth Animated Categorized Security Matrix Grid */}
             {filteredGroups.length > 0 ? (
-              <div className="skill-grid">
-                {filteredGroups.map((group, index) => {
-                  const Icon = categoryIcons[group.title] ?? Shield
-                  const isFiltered = activeCategory === group.title
-                  const q = searchQuery.toLowerCase().trim()
+              <motion.div layout className="skill-grid">
+                <AnimatePresence mode="popLayout">
+                  {filteredGroups.map((group) => {
+                    const Icon = categoryIcons[group.title] ?? Shield
+                    const isFiltered = activeCategory === group.title
+                    const q = searchQuery.toLowerCase().trim()
 
-                  return (
-                    <article
-                      className={`skill-card reveal-card skill-card-animating ${isFiltered ? 'is-selected-category' : ''}`}
-                      key={`${activeCategory}-${group.title}`}
-                      style={{ '--stagger-index': index } as CSSProperties}
-                    >
-                      <div className="skill-card-top flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <div className="skill-card-icon" aria-hidden="true">
-                            <Icon size={17} />
-                          </div>
-                          <h3 className="skill-group-name">{group.title}</h3>
-                        </div>
-                        <span
-                          className="skill-count-badge"
-                          aria-label={`${group.items.length} tools in ${group.title}`}
+                    return (
+                      <motion.div
+                        key={group.title}
+                        layout="position"
+                        initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96, y: -6 }}
+                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-full"
+                      >
+                        <SpotlightCard
+                          as="article"
+                          className={`skill-card h-full ${isFiltered ? 'is-selected-category' : ''}`}
                         >
-                          [{group.items.length}]
-                        </span>
-                      </div>
-
-                      <ul className="tag-list flex flex-wrap gap-2 mt-4" aria-label={`Skills in ${group.title}`}>
-                        {group.items.map((skill) => {
-                          const isMatch = Boolean(q && skill.toLowerCase().includes(q))
-                          return (
-                            <li
-                              key={skill}
-                              className={`skill-pill ${isMatch ? 'is-highlighted' : ''}`}
+                          <div className="skill-card-top flex items-center justify-between">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="skill-card-icon" aria-hidden="true">
+                                <Icon size={16} />
+                              </div>
+                              <h3 className="skill-group-name truncate">{group.title}</h3>
+                            </div>
+                            <span
+                              className="skill-count-badge"
+                              aria-label={`${group.items.length} tools in ${group.title}`}
                             >
-                              <span className="skill-pill-prefix" aria-hidden="true">&gt;</span>
-                              <span className="skill-pill-text">{skill}</span>
-                            </li>
-                          )
-                        })}
-                      </ul>
-                    </article>
-                  )
-                })}
-              </div>
+                              {group.items.length}
+                            </span>
+                          </div>
+
+                          <ul className="tag-list flex flex-wrap gap-2 mt-4" aria-label={`Skills in ${group.title}`}>
+                            {group.items.map((skill) => {
+                              const isMatch = Boolean(q && skill.toLowerCase().includes(q))
+                              return (
+                                <li
+                                  key={skill}
+                                  className={`skill-pill ${isMatch ? 'is-highlighted' : ''}`}
+                                >
+                                  <span className="skill-pill-prefix" aria-hidden="true">&gt;</span>
+                                  <span className="skill-pill-text">{skill}</span>
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </SpotlightCard>
+                      </motion.div>
+                    )
+                  })}
+                </AnimatePresence>
+              </motion.div>
             ) : (
               <div className="skills-empty-state">
                 <p>

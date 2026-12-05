@@ -1,9 +1,15 @@
-import { FileDown, Menu, X } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { FileDown, Menu, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { homeHashHref, navItems, profile } from '../data/portfolio'
+import { getCommandShortcutLabel } from './CommandPalette'
 
-export function Navigation() {
+export interface NavigationProps {
+  onOpenCommandPalette?: () => void
+}
+
+export function Navigation({ onOpenCommandPalette }: NavigationProps = {}) {
   const [open, setOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(() =>
     typeof window !== 'undefined' ? window.scrollY > 12 : false
@@ -11,7 +17,6 @@ export function Navigation() {
   const [activeSection, setActiveSection] = useState<string>('')
   const menuToggleRef = useRef<HTMLButtonElement>(null)
   const menuPanelRef = useRef<HTMLDivElement>(null)
-  const progressRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
 
   const resumeUrl = profile.resumePath
@@ -30,19 +35,12 @@ export function Navigation() {
     setOpen(false)
   }
 
-  // Smooth 60/120fps Scroll Progress & Scrolled-State Tracker
+  // Smooth 60/120fps Scrolled-State Tracker
   useEffect(() => {
     let ticking = false
 
     const updateScrollState = () => {
       setIsScrolled(window.scrollY > 12)
-      const el = progressRef.current
-      if (el) {
-        const doc = document.documentElement
-        const scrollHeight = doc.scrollHeight - window.innerHeight
-        const progress = scrollHeight > 0 ? Math.min(Math.max(window.scrollY / scrollHeight, 0), 1) : 0
-        el.style.transform = `scaleX(${progress})`
-      }
       ticking = false
     }
 
@@ -198,20 +196,10 @@ export function Navigation() {
       <header
         className={`site-header z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
           hasSolidHeader
-            ? 'is-scrolled bg-[#070a0f]/95 backdrop-blur-lg border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.65)]'
-            : 'bg-[#070a0f]/80 backdrop-blur-md border-white/[0.06] shadow-none'
+            ? 'is-scrolled bg-[#05070A]/92 backdrop-blur-xl border-white/[0.11] shadow-[0_12px_36px_rgba(0,0,0,0.72)]'
+            : 'bg-[#05070A]/85 backdrop-blur-xl border-white/[0.08] shadow-none'
         }`}
       >
-        {/* 2px glowing cyber scroll-progress indicator */}
-        <div
-          ref={progressRef}
-          className="scroll-progress-bar"
-          role="progressbar"
-          aria-label="Page scroll progress"
-          aria-valuemin={0}
-          aria-valuemax={100}
-        />
-
         <nav className="nav container" aria-label="Primary navigation">
           <div className="brand-wrapper flex items-center gap-3">
             <Link className="brand" to="/" onClick={closeMenuForNavigation} aria-label="Rishav home">
@@ -225,17 +213,31 @@ export function Navigation() {
             )}
           </div>
 
-          <button
-            className="menu-toggle"
-            type="button"
-            aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={open}
-            aria-controls="main-navigation"
-            onClick={() => setOpen((current) => !current)}
-            ref={menuToggleRef}
-          >
-            {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
-          </button>
+          <div className="flex items-center gap-2">
+            {onOpenCommandPalette && (
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                aria-label="Open command palette"
+                title={`Open Command Palette (${getCommandShortcutLabel()})`}
+                className="cmd-trigger-mobile inline-flex items-center justify-center w-11 h-11 rounded-lg border border-white/[0.08] bg-[#0B0F16] text-[#94A3B8] hover:text-[#F8FAFC] hover:border-white/20 transition-colors cursor-pointer"
+              >
+                <Search size={17} aria-hidden="true" />
+              </button>
+            )}
+
+            <button
+              className="menu-toggle"
+              type="button"
+              aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={open}
+              aria-controls="main-navigation"
+              onClick={() => setOpen((current) => !current)}
+              ref={menuToggleRef}
+            >
+              {open ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
+            </button>
+          </div>
 
           <div id="main-navigation" ref={menuPanelRef} className={`nav-panel ${open ? 'is-open' : ''}`}>
             <div className="nav-links flex items-center">
@@ -246,17 +248,45 @@ export function Navigation() {
                     key={item.href}
                     to={homeHashHref(location.pathname, item.href)}
                     onClick={closeMenuForNavigation}
-                    className={isActive ? 'is-active' : ''}
+                    className={`relative ${isActive ? 'is-active' : ''}`}
                     aria-current={isActive ? 'location' : undefined}
                   >
-                    {item.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="nav-active-pill"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
                   </Link>
                 )
               })}
             </div>
 
-            {/* Compact, prominent Resume / CV Action */}
-            {resumeButton}
+            <div className="nav-right-actions flex items-center gap-2.5">
+              {onOpenCommandPalette && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMenuForNavigation()
+                    onOpenCommandPalette()
+                  }}
+                  aria-label="Open command palette"
+                  title={`Quick Actions (${getCommandShortcutLabel()})`}
+                  className="cmd-trigger-desktop inline-flex items-center gap-2 h-9 px-2.5 rounded-lg border border-white/[0.09] bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/[0.18] text-[#94A3B8] hover:text-[#F8FAFC] font-mono text-[11px] transition-colors cursor-pointer"
+                >
+                  <Search size={13} className="text-[#10B981]" aria-hidden="true" />
+                  <kbd className="font-mono text-[10.5px] text-[#CBD5E1]">
+                    {getCommandShortcutLabel()}
+                  </kbd>
+                </button>
+              )}
+
+              {/* Compact, prominent Resume / CV Action */}
+              {resumeButton}
+            </div>
           </div>
         </nav>
       </header>

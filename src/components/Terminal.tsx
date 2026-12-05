@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion'
 import { Maximize2, Minimize2, Terminal as TerminalIcon } from 'lucide-react'
 import {
   useCallback,
@@ -8,7 +9,7 @@ import {
 } from 'react'
 import { Link } from 'react-router-dom'
 import { profile, publishedProjects, skills, certifications } from '../data/portfolio'
-import { useReveal } from '../hooks/useReveal'
+import { MotionReveal } from './ui/MotionReveal'
 
 interface TerminalLine {
   id: number
@@ -303,13 +304,17 @@ function renderTerminalLink(href: string, content: string) {
   )
 }
 
-export function Terminal() {
+export interface TerminalProps {
+  /** Render directly inside a grid/hero column without standalone section padding */
+  embedded?: boolean
+}
+
+export function Terminal({ embedded = false }: TerminalProps = {}) {
   const [history, setHistory] = useState<TerminalLine[]>(getWelcomeBanner)
   const [input, setInput] = useState('')
   const [cmdHistory, setCmdHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [isCollapsed, setIsCollapsed] = useState(false)
-  const { ref, revealed } = useReveal<HTMLElement>()
 
   const inputRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -385,93 +390,110 @@ export function Terminal() {
     [handleSubmit, cmdHistory, historyIndex]
   )
 
-  return (
-    <section
-      ref={ref}
-      className={`terminal-section container reveal-section ${revealed ? 'is-revealed' : ''}`}
+  const terminalCard = (
+    <div
+      className="interactive-terminal border border-white/[0.08] bg-[#0B0F16]/95 backdrop-blur-xl shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)]"
       aria-label="Interactive Cybersecurity Terminal"
     >
-      <div className="interactive-terminal">
-        {/* Terminal Header Bar */}
-        <div className="terminal-titlebar">
-          <div className="terminal-titlebar-left flex items-center gap-3">
-            <div className="terminal-titlebar-dots" aria-hidden="true">
-              <span className="terminal-dot terminal-dot-red" />
-              <span className="terminal-dot terminal-dot-yellow" />
-              <span className="terminal-dot terminal-dot-green" />
-            </div>
-            <span className="terminal-titlebar-text flex items-center gap-2">
-              <TerminalIcon size={13} className="text-emerald-400" aria-hidden="true" />
-              <span>rishav@soc-workstation:~</span>
-            </span>
+      {/* Refined Window Chrome */}
+      <div className="terminal-titlebar">
+        <div className="terminal-titlebar-left flex items-center gap-2.5 min-w-0">
+          <div className="terminal-titlebar-dots" aria-hidden="true">
+            <span className="terminal-dot terminal-dot-muted" />
+            <span className="terminal-dot terminal-dot-muted" />
+            <span className="terminal-dot terminal-dot-muted" />
           </div>
-
-          <div className="terminal-titlebar-actions flex items-center gap-3">
-            {/* Green status indicator dot (ONLINE // DEFENSIVE_SOC_MODE) */}
-            <div className="terminal-status-badge" aria-label="System status online defensive soc mode">
-              <span className="terminal-status-dot" aria-hidden="true" />
-              <span className="terminal-status-text">ONLINE // DEFENSIVE_SOC_MODE</span>
-            </div>
-
-            <button
-              type="button"
-              className="terminal-titlebar-btn"
-              onClick={() => setIsCollapsed((c) => !c)}
-              aria-label={isCollapsed ? 'Expand terminal' : 'Collapse terminal'}
-              title={isCollapsed ? 'Expand terminal' : 'Collapse terminal'}
-            >
-              {isCollapsed ? <Maximize2 size={12} aria-hidden="true" /> : <Minimize2 size={12} aria-hidden="true" />}
-            </button>
-          </div>
+          <span className="terminal-titlebar-text flex items-center gap-1.5 truncate">
+            <TerminalIcon size={12.5} className="text-[#10B981] shrink-0" aria-hidden="true" />
+            <span className="truncate">rishav@soc-workstation:~</span>
+          </span>
         </div>
 
-        {/* Quick Command Chips */}
-        {!isCollapsed && (
-          <div className="terminal-quick-chips" role="group" aria-label="Quick terminal commands">
-            <span className="terminal-chips-label">Quick Run:</span>
-            {QUICK_COMMANDS.map((cmd) => (
-              <button
-                key={cmd}
-                type="button"
-                className="terminal-chip-btn"
-                onClick={() => {
-                  runCommand(cmd)
-                  focusInput()
-                }}
-              >
-                ${cmd}
-              </button>
-            ))}
+        <div className="terminal-titlebar-actions flex items-center gap-2.5 shrink-0">
+          <div className="terminal-status-badge" aria-label="System status active SOC session">
+            <span className="terminal-status-dot" aria-hidden="true" />
+            <span className="terminal-status-text">SESSION: ACTIVE</span>
           </div>
-        )}
 
-        {/* Terminal Body */}
-        {!isCollapsed && (
-          <div
-            ref={scrollRef}
-            className="terminal-body"
-            onClick={focusInput}
-            role="log"
-            aria-label="Terminal command execution output"
-            aria-live="polite"
+          <button
+            type="button"
+            className="terminal-titlebar-btn"
+            onClick={() => setIsCollapsed((c) => !c)}
+            aria-label={isCollapsed ? 'Expand terminal' : 'Collapse terminal'}
+            title={isCollapsed ? 'Expand terminal' : 'Collapse terminal'}
           >
+            {isCollapsed ? <Maximize2 size={12} aria-hidden="true" /> : <Minimize2 size={12} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Quick Command Pills */}
+      {!isCollapsed && (
+        <div className="terminal-quick-chips" role="group" aria-label="Quick terminal commands">
+          <span className="terminal-chips-label">Run:</span>
+          {QUICK_COMMANDS.map((cmd) => (
+            <motion.button
+              key={cmd}
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              className="terminal-chip-btn"
+              onClick={() => {
+                runCommand(cmd)
+                focusInput()
+              }}
+            >
+              {cmd}
+            </motion.button>
+          ))}
+        </div>
+      )}
+
+      {/* Terminal Body */}
+      {!isCollapsed && (
+        <div
+          ref={scrollRef}
+          className={`terminal-body ${embedded ? 'is-embedded' : ''}`}
+          onClick={focusInput}
+          role="log"
+          aria-label="Terminal command execution output"
+          aria-live="polite"
+        >
+          <AnimatePresence initial={false}>
             {history.map((entry) => {
               if (entry.type === 'divider') {
-                return <div key={entry.id} className="terminal-divider" aria-hidden="true" />
+                return (
+                  <motion.div
+                    key={entry.id}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.14 }}
+                    className="terminal-divider"
+                    aria-hidden="true"
+                  />
+                )
               }
 
               if (entry.type === 'banner') {
                 return (
-                  <div key={entry.id} className="terminal-banner">
+                  <motion.div
+                    key={entry.id}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="terminal-banner"
+                  >
                     {entry.content}
-                  </div>
+                  </motion.div>
                 )
               }
 
               if (entry.type === 'kv') {
                 return (
-                  <div
+                  <motion.div
                     key={entry.id}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     className={`terminal-kv-row ${entry.panel ? 'is-panel' : ''} ${
                       entry.wideLabel ? 'is-wide-label' : ''
                     }`}
@@ -481,13 +503,16 @@ export function Terminal() {
                     <span className="terminal-kv-value">
                       {entry.href ? renderTerminalLink(entry.href, entry.content) : entry.content}
                     </span>
-                  </div>
+                  </motion.div>
                 )
               }
 
               return (
-                <div
+                <motion.div
                   key={entry.id}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                   className={`terminal-line terminal-line-${entry.type} ${
                     entry.indent ? 'is-indented' : ''
                   }`}
@@ -497,33 +522,46 @@ export function Terminal() {
                   ) : (
                     <span>{entry.content}</span>
                   )}
-                </div>
+                </motion.div>
               )
             })}
+          </AnimatePresence>
 
-            {/* Prompt & Input Line */}
-            <div className="terminal-input-line">
-              <span className="terminal-prompt" aria-hidden="true">
-                {PROMPT}
-              </span>
-              <input
-                ref={inputRef}
-                type="text"
-                className="terminal-input"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                spellCheck={false}
-                autoComplete="off"
-                autoCapitalize="off"
-                aria-label="Terminal command prompt"
-                placeholder="type 'help' or tap a chip..."
-              />
-              <span className="terminal-cursor" aria-hidden="true" />
-            </div>
+          {/* Prompt & Input Line */}
+          <div className="terminal-input-line">
+            <span className="terminal-prompt" aria-hidden="true">
+              {PROMPT}
+            </span>
+            <input
+              ref={inputRef}
+              type="text"
+              className="terminal-input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              spellCheck={false}
+              autoComplete="off"
+              autoCapitalize="off"
+              aria-label="Terminal command prompt"
+              placeholder="type 'help' or tap a chip..."
+            />
+            <span className="terminal-cursor" aria-hidden="true" />
           </div>
-        )}
-      </div>
+        </div>
+      )}
+    </div>
+  )
+
+  if (embedded) {
+    return terminalCard
+  }
+
+  return (
+    <section
+      className="terminal-section container"
+      aria-label="Interactive Cybersecurity Terminal"
+    >
+      <MotionReveal>{terminalCard}</MotionReveal>
     </section>
   )
 }

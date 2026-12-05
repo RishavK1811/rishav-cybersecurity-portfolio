@@ -1,19 +1,14 @@
-import {
-  ArrowDownRight,
-  CheckCircle2,
-  Code2,
-  Compass,
-  ContactRound,
-  FileDown,
-  GraduationCap,
-  Mail,
-  ShieldCheck,
-  Terminal,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react'
+import { ArrowDownRight, Code2, ContactRound, FileDown, Mail, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { configuredProfileLinks, profile, type ProfileLink } from '../data/portfolio'
+import { Terminal } from './Terminal'
+import { MotionReveal } from './ui/MotionReveal'
+
+const HERO_TELEMETRY = [
+  { label: 'Focus', value: 'Defensive Security & SOC' },
+  { label: 'Location', value: "Patna, IN · BCA '28" },
+  { label: 'Status', value: 'Open to Internships' },
+] as const
 
 export function Hero() {
   const socialIcons: Record<ProfileLink['kind'], LucideIcon> = {
@@ -24,75 +19,56 @@ export function Hero() {
   const socialLinks = configuredProfileLinks()
 
   return (
-    <section className="hero container" aria-labelledby="hero-title">
-      <div className="hero-main">
-        {/* Eyebrow & Status Row */}
-        <div className="hero-eyebrow-row">
-          <span className="eyebrow">{profile.portfolioPeriod}</span>
-          {profile.statusMessage && (
-            <span className="hero-status-pill">
-              <span className="hero-status-dot" aria-hidden="true" />
-              <span>{profile.statusMessage}</span>
+    <section
+      className="hero container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
+      aria-labelledby="hero-title"
+    >
+      {/* Left Column: Editorial Intro, CTAs & Compact Telemetry */}
+      <MotionReveal className="hero-main lg:col-span-6 xl:col-span-7 flex flex-col justify-center min-w-0">
+        <div className="hero-eyebrow-row mb-5">
+          <span className="hero-status-pill">
+            <span className="hero-status-ping" aria-hidden="true">
+              <span className="hero-status-ping-ring" />
+              <span className="hero-status-dot" />
             </span>
-          )}
+            <span>AVAILABLE FOR SOC / SECURITY ROLES</span>
+          </span>
         </div>
 
-        {/* Main Headline */}
-        <h1 id="hero-title" className="hero-title">
-          Building secure <br className="hero-break" />digital systems.
+        <h1
+          id="hero-title"
+          className="hero-title font-display text-[clamp(36px,4.5vw,64px)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#F8FAFC]"
+        >
+          Building secure <br className="hero-break" />
+          digital systems.
         </h1>
 
-        {/* Identity & Role Subtitle */}
-        <div className="hero-identity-row">
-          <span className="hero-name">{profile.name}</span>
-          <span className="hero-identity-sep" aria-hidden="true">—</span>
-          <span className="hero-role-text">{profile.role}</span>
+        <div className="hero-identity-row mt-4">
+          <span className="hero-name text-[#F8FAFC]">{profile.name}</span>
+          <span className="hero-identity-sep" aria-hidden="true">/</span>
+          <span className="hero-role-text text-[#10B981]">Aspiring SOC Analyst &amp; Defensive Builder</span>
         </div>
 
-        {/* Intro Paragraph */}
-        <p className="hero-intro">{profile.intro}</p>
+        <p className="hero-intro mt-4 max-w-[560px] text-[15.5px] sm:text-[17px] leading-[1.65] text-[#94A3B8]">
+          BCA cybersecurity student building Python security utilities, practicing defensive SOC workflows, and analyzing network protocols from first principles.
+        </p>
 
-        {/* HR-Friendly TL;DR / Executive Summary Card */}
-        <aside className="hero-tldr-card" aria-label="Executive Profile Summary">
-          <div className="hero-tldr-header">
-            <div className="flex items-center gap-2">
-              <Zap size={14} className="text-cyan-400" aria-hidden="true" />
-              <span className="hero-tldr-title">TL;DR // EXECUTIVE RECRUITER SCAN</span>
-            </div>
-            <span className="hero-tldr-badge font-mono">3-SEC BRIEF</span>
-          </div>
-
-          <ul className="hero-tldr-list">
-            <li className="hero-tldr-item">
-              <CheckCircle2 size={15} className="hero-tldr-icon text-cyan-400" aria-hidden="true" />
-              <div>
-                <strong>Academic Track:</strong> BCA Student (2025–2028) at CIMAGE Patna, building hands-on defensive security tooling &amp; network protocol labs.
-              </div>
-            </li>
-            <li className="hero-tldr-item">
-              <CheckCircle2 size={15} className="hero-tldr-icon text-cyan-400" aria-hidden="true" />
-              <div>
-                <strong>Verified Credentials:</strong> Google Cybersecurity Specialization &amp; Certified LLM Security Professional (CLLMSP) with active CTF &amp; TryHackMe practice.
-              </div>
-            </li>
-            <li className="hero-tldr-item">
-              <CheckCircle2 size={15} className="hero-tldr-icon text-cyan-400" aria-hidden="true" />
-              <div>
-                <strong>SOC &amp; Blue Team Focus:</strong> Preparing for Entry-Level SOC Analyst &amp; Security Automation roles; practical Python scripts, Linux CLI triage &amp; Wireshark analysis.
-              </div>
-            </li>
-          </ul>
-        </aside>
-
-        {/* CTAs & Social Links */}
-        <div className="hero-footer-row">
+        {/* Primary CTA + Secondary Resume CTA + Socials */}
+        <div className="hero-footer-row mt-7 flex flex-wrap items-center gap-5">
           <div className="hero-actions flex flex-wrap items-center gap-3">
-            <Link className="button" to="#projects">
-              Explore Projects <ArrowDownRight aria-hidden="true" size={18} />
+            <Link
+              className="button transition-transform duration-200 hover:-translate-y-0.5"
+              to="#projects"
+            >
+              Explore Projects <ArrowDownRight aria-hidden="true" size={17} />
             </Link>
             {profile.resumePath && (
-              <a className="button button-quiet" href={profile.resumePath} download>
-                Download CV <FileDown aria-hidden="true" size={17} />
+              <a
+                className="button button-quiet transition-transform duration-200 hover:-translate-y-0.5"
+                href={profile.resumePath}
+                download
+              >
+                Download CV <FileDown aria-hidden="true" size={16} />
               </a>
             )}
           </div>
@@ -108,54 +84,35 @@ export function Hero() {
                     target={opensInNewTab ? '_blank' : undefined}
                     rel={opensInNewTab ? 'noreferrer' : undefined}
                     aria-label={label}
+                    className="rounded-lg transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <Icon aria-hidden="true" size={18} />
+                    <Icon aria-hidden="true" size={17} />
                   </a>
                 )
               })}
             </div>
           )}
         </div>
-      </div>
 
-      {/* Technical Overview Ledger (Telemetry Cards) */}
-      <div className="hero-ledger" aria-label="Technical profile overview">
-        <div className="hero-ledger-card">
-          <div className="hero-ledger-header">
-            <GraduationCap size={15} className="hero-ledger-icon" aria-hidden="true" />
-            <span className="hero-ledger-label">Academic Track</span>
-          </div>
-          <div className="hero-ledger-value">{profile.academicStatus} ({profile.educationPeriod})</div>
-          <div className="hero-ledger-meta">{profile.institution}</div>
-        </div>
+        {/* Sleek Compact Telemetry Strip */}
+        <dl className="hero-telemetry mt-8 pt-6 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+          {HERO_TELEMETRY.map((item) => (
+            <div key={item.label} className="hero-telemetry-item min-w-0">
+              <dt className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#64748B]">
+                {item.label}
+              </dt>
+              <dd className="mt-1 text-[13.5px] font-medium text-[#E2E8F0] leading-snug">
+                {item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </MotionReveal>
 
-        <div className="hero-ledger-card">
-          <div className="hero-ledger-header">
-            <ShieldCheck size={15} className="hero-ledger-icon" aria-hidden="true" />
-            <span className="hero-ledger-label">Primary Discipline</span>
-          </div>
-          <div className="hero-ledger-value">Defensive Security &amp; SOC</div>
-          <div className="hero-ledger-meta">Blue teaming, protocol analysis &amp; triage</div>
-        </div>
-
-        <div className="hero-ledger-card">
-          <div className="hero-ledger-header">
-            <Terminal size={15} className="hero-ledger-icon" aria-hidden="true" />
-            <span className="hero-ledger-label">Core Tooling</span>
-          </div>
-          <div className="hero-ledger-value">Python · Linux CLI · SQL</div>
-          <div className="hero-ledger-meta">Automation, log parsing &amp; shell scripts</div>
-        </div>
-
-        <div className="hero-ledger-card">
-          <div className="hero-ledger-header">
-            <Compass size={15} className="hero-ledger-icon" aria-hidden="true" />
-            <span className="hero-ledger-label">Hands-On Practice</span>
-          </div>
-          <div className="hero-ledger-value">TryHackMe &amp; CTF Labs</div>
-          <div className="hero-ledger-meta">Network packet capture &amp; security audits</div>
-        </div>
-      </div>
+      {/* Right Column: Elevated Interactive Glass Terminal */}
+      <MotionReveal delay={0.08} yOffset={12} className="hero-terminal-slot lg:col-span-6 xl:col-span-5 min-w-0 w-full">
+        <Terminal embedded />
+      </MotionReveal>
     </section>
   )
 }

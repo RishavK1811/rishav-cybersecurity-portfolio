@@ -57,7 +57,7 @@ function CodeBlock({ code, label }: { code: string; label?: string }) {
     <div className="code-block-wrapper">
       <div className="code-block-header flex items-center justify-between">
         <span className="code-block-label flex items-center gap-2">
-          <Terminal size={12} className="text-[#b5a0f2]" aria-hidden="true" />
+          <Terminal size={12} className="text-[#10B981]" aria-hidden="true" />
           <span>{label || 'Terminal Specification'}</span>
         </span>
         <button
@@ -347,7 +347,7 @@ has_special    = any(ch in special_characters for ch in password)`}
         <div className="case-takeaways-card" aria-label="Quick Takeaways & Security Impact">
           <div className="case-takeaways-header flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="text-[#b5a0f2]" size={18} aria-hidden="true" />
+              <ShieldCheck className="text-[#10B981]" size={18} aria-hidden="true" />
               <span className="case-takeaways-title">Quick Takeaways &amp; Security Impact</span>
             </div>
             <span className="takeaways-status-pill">{impactData.deliverable}</span>

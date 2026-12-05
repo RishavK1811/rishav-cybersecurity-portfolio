@@ -2,8 +2,9 @@ import { ArrowUpRight, Code2, FlaskConical, MoveRight, ShieldCheck } from 'lucid
 import { useMemo, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { publishedProjects, type Project } from '../data/portfolio'
-import { useReveal } from '../hooks/useReveal'
 import { SectionHeading } from './SectionHeading'
+import { MotionReveal } from './ui/MotionReveal'
+import { SpotlightCard } from './ui/SpotlightCard'
 
 export function getProjectCategory(project: Project): string {
   const cat = project.category.toLowerCase()
@@ -25,7 +26,6 @@ export function getProjectCategory(project: Project): string {
 
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState<string>('all')
-  const { ref, revealed } = useReveal<HTMLElement>()
 
   const featuredProject =
     publishedProjects.find((p) => p.slug === 'password-security-checker') ?? publishedProjects[0]
@@ -71,10 +71,10 @@ export function Projects() {
   return (
     <section
       id="projects"
-      ref={ref}
-      className={`section container reveal-section ${revealed ? 'is-revealed' : ''}`}
+      className="section container"
       aria-labelledby="projects-title"
     >
+      <MotionReveal>
       <div className="section-topline">
         <SectionHeading
           id="projects-title"
@@ -103,36 +103,50 @@ export function Projects() {
           </div>
         )}
       </div>
+      </MotionReveal>
 
       {/* Featured Implemented Project */}
       {showFeatured && featuredProject && (
-        <div className="featured-project-container mt-10">
-          <article
+        <MotionReveal className="featured-project-container mt-10">
+          <SpotlightCard
+            as="article"
             key={`${activeCategory}-${featuredProject.slug}`}
-            className="project-card featured-project-card reveal-card project-card-animating"
-            style={{ '--stagger-index': 0 } as CSSProperties}
+            className="project-card featured-project-card group"
           >
             <div className="project-card-info">
               <div>
-                <div className="project-meta-top flex items-center gap-2.5">
+                <div className="project-meta-top flex flex-wrap items-center gap-2.5">
                   <span className="featured-badge">
-                    <ShieldCheck aria-hidden="true" size={13} /> Featured Repository
+                    <ShieldCheck aria-hidden="true" size={13} /> Flagship Utility
                   </span>
                   <span className="project-category">{featuredProject.category}</span>
                 </div>
-                <h3>{featuredProject.title}</h3>
+                <h3 className="font-display tracking-tight">{featuredProject.title}</h3>
                 <p>{featuredProject.summary}</p>
+
+                {featuredProject.securityImpact && (
+                  <div className="mt-5 rounded-lg border border-white/[0.08] bg-white/[0.025] p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.08em]">
+                      <span className="text-[#10B981]">Security Impact</span>
+                      <span className="text-[#64748B]">{featuredProject.securityImpact.deliverable}</span>
+                    </div>
+                    <p className="!mt-1.5 !text-[13.5px] !leading-[1.6] text-[#CBD5E1]">
+                      {featuredProject.securityImpact.impact}
+                    </p>
+                  </div>
+                )}
+
                 <div className="project-tags flex flex-wrap gap-2">
-                  <span className="tag-verified">{featuredProject.status}</span>
+                  <span className="tag-verified rounded-md">{featuredProject.status}</span>
                   {featuredProject.tools.map((tool) => (
-                    <span key={tool}>{tool}</span>
+                    <span key={tool} className="rounded-md">{tool}</span>
                   ))}
                 </div>
               </div>
               <div className="project-actions flex flex-wrap items-center gap-3">
                 {featuredProject.github && (
                   <a
-                    className="button"
+                    className="button rounded-lg transition-transform duration-200 hover:-translate-y-0.5"
                     href={featuredProject.github}
                     target="_blank"
                     rel="noreferrer"
@@ -142,16 +156,24 @@ export function Projects() {
                   </a>
                 )}
                 <Link
-                  className="project-link"
+                  className="project-link group/link rounded-lg"
                   to={`/projects/${featuredProject.slug}`}
                   aria-label={`Read case study for ${featuredProject.title}`}
                 >
-                  Case Study <MoveRight aria-hidden="true" size={16} />
+                  <span>Case Study</span>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    size={16}
+                    className="transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                  />
                 </Link>
               </div>
             </div>
 
-            <div className="project-tech-preview" aria-hidden="true">
+            <div
+              className="project-tech-preview transition-[border-color,transform] duration-300 group-hover:border-white/[0.15] group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            >
               <div className="tech-preview-header">
                 <div className="tech-preview-controls flex items-center gap-1.5">
                   <span className="control-dot active" />
@@ -159,7 +181,7 @@ export function Projects() {
                   <span className="control-dot" />
                 </div>
                 <span className="tech-preview-title">CLI Terminal · Rule-Based Validation</span>
-                <span className="stat-value">Illustrative Terminal Output</span>
+                <span className="stat-value">Interactive Spec</span>
               </div>
               <div className="tech-preview-content">
                 <div className="tech-preview-suite">
@@ -189,8 +211,8 @@ export function Projects() {
                 </div>
               </div>
             </div>
-          </article>
-        </div>
+          </SpotlightCard>
+        </MotionReveal>
       )}
 
       {/* Labs in Progress Section */}
@@ -198,19 +220,20 @@ export function Projects() {
         <div className="labs-section mt-14">
           <div className="labs-heading mb-6">
             <div className="flex items-center gap-2 mb-1.5">
-              <FlaskConical aria-hidden="true" size={16} className="text-[#b5a0f2]" />
+              <FlaskConical aria-hidden="true" size={16} className="text-[#10B981]" />
               <span className="eyebrow m-0 text-xs">Active Research &amp; Practice</span>
             </div>
-            <h3 className="text-xl font-bold text-[#f5f2f8]">Labs in Progress</h3>
-            <p className="labs-description mt-2 text-sm text-[#aaa4b5] max-w-2xl">
+            <h3 className="text-xl font-bold text-[#F8FAFC]">Labs in Progress</h3>
+            <p className="labs-description mt-2 text-sm text-[#94A3B8] max-w-2xl">
               Controlled architectural blueprints and planned utilities exploring network discovery, authentication log parsing, and defensive HTTP boundaries in isolated lab environments.
             </p>
           </div>
 
           <div className="project-cards">
             {filteredLabs.map((project, index) => (
-              <article
-                className="project-card lab-card reveal-card project-card-animating"
+              <SpotlightCard
+                as="article"
+                className="project-card lab-card project-card-animating"
                 key={`${activeCategory}-${project.slug}`}
                 style={{ '--stagger-index': showFeatured ? index + 1 : index } as CSSProperties}
               >
@@ -384,7 +407,7 @@ export function Projects() {
                     )}
                   </div>
                 </div>
-              </article>
+              </SpotlightCard>
             ))}
           </div>
         </div>
