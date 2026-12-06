@@ -64,20 +64,20 @@ export function Certifications() {
           return (
             <motion.div
               key={cert.title || index}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={isExpanded && index >= 3 ? { opacity: 1, y: 0 } : undefined}
               whileInView={index < 3 ? { opacity: 1, y: 0 } : undefined}
-              viewport={{ once: true, amount: 0.1 }}
+              viewport={{ once: true, amount: 0.08 }}
               transition={{
-                duration: 0.28,
-                delay: Math.min((index % 3) * 0.05, 0.18),
+                duration: 0.24,
+                delay: Math.min((index % 3) * 0.04, 0.12),
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="h-full"
             >
               <SpotlightCard
                 as="article"
-                className="h-full bg-[#0B0F16]/85 backdrop-blur-md border border-white/[0.08] hover:border-white/[0.16] p-6 rounded-xl flex flex-col justify-between transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.55)] group"
+                className="cert-card h-full bg-[#0B0F16]/85 backdrop-blur-md border border-white/[0.08] hover:border-white/[0.16] p-6 rounded-xl flex flex-col justify-between transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.55)] group"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 pb-4 border-b border-white/[0.06]">

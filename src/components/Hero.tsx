@@ -1,8 +1,9 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDownRight, Code2, ContactRound, FileDown, Mail, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { configuredProfileLinks, profile, type ProfileLink } from '../data/portfolio'
+import { DESKTOP_FINE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { Terminal } from './Terminal'
 import { MagneticButton } from './ui/MagneticButton'
 import { MotionReveal } from './ui/MotionReveal'
@@ -13,28 +14,25 @@ const HERO_TELEMETRY = [
   { label: 'Status', value: 'Open to Internships' },
 ] as const
 
-export function Hero() {
-  const heroRef = useRef<HTMLElement>(null)
-  const prefersReducedMotion = useReducedMotion()
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
-  )
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const sync = () => setIsDesktop(mq.matches)
-    sync()
-    mq.addEventListener?.('change', sync)
-    return () => mq.removeEventListener?.('change', sync)
-  }, [])
-
+function ParallaxTerminal({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) {
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   })
   const terminalParallaxY = useTransform(scrollYProgress, [0, 1], [0, 16])
-  const enableParallax = isDesktop && !prefersReducedMotion
+
+  return (
+    <motion.div style={{ y: terminalParallaxY }}>
+      <Terminal embedded />
+    </motion.div>
+  )
+}
+
+export function Hero() {
+  const heroRef = useRef<HTMLElement>(null)
+  const prefersReducedMotion = useReducedMotion()
+  const isDesktopFine = useMediaQuery(DESKTOP_FINE_QUERY)
+  const enableParallax = isDesktopFine && !prefersReducedMotion
 
   const socialIcons: Record<ProfileLink['kind'], LucideIcon> = {
     github: Code2,
@@ -138,13 +136,8 @@ export function Hero() {
       </MotionReveal>
 
       {/* Right Column: Elevated Interactive Glass Terminal */}
-      <MotionReveal delay={0.08} yOffset={12} className="hero-terminal-slot lg:col-span-6 xl:col-span-5 min-w-0 w-full">
-        <motion.div
-          style={enableParallax ? { y: terminalParallaxY } : undefined}
-          className={enableParallax ? 'will-change-transform' : undefined}
-        >
-          <Terminal embedded />
-        </motion.div>
+      <MotionReveal delay={0.06} yOffset={10} className="hero-terminal-slot lg:col-span-6 xl:col-span-5 min-w-0 w-full">
+        {enableParallax ? <ParallaxTerminal heroRef={heroRef} /> : <Terminal embedded />}
       </MotionReveal>
     </section>
   )

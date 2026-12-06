@@ -75,7 +75,7 @@ export const profile = {
     "I'm a BCA student (2025–2028) at CIMAGE Group of Institutions, Patna, focused on cybersecurity, blue teaming, and defensive software development. I build practical tools with Python, study network fundamentals, and explore SOC workflows and CTF labs with an attacker mindset to build stronger defenses.",
   about:
     'I am an aspiring cybersecurity analyst and BCA student at CIMAGE Group of Institutions, Patna (2025–2028), specializing in defensive security, SOC operations, and security automation. My hands-on focus centers on Python scripting, Linux systems, networking protocols, SQL, and practical labs across TryHackMe and CTF environments. I believe in learning by building verifiable utilities, understanding how protocols function from first principles, and preparing for entry-level security analyst and internship opportunities.',
-  email: 'kumar.rishav.official01@gmail.com',
+  email: 'rishavkumar181101@gmail.com',
   github: 'https://github.com/RishavK1811',
   linkedin: 'https://www.linkedin.com/in/rishav-kumar-317134368/',
   resumePath: '/resume.pdf',

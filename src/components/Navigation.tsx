@@ -3,6 +3,7 @@ import { FileDown, Menu, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { homeHashHref, navItems, profile } from '../data/portfolio'
+import { MOBILE_OR_COARSE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { getCommandShortcutLabel } from './CommandPalette'
 
 export interface NavigationProps {
@@ -18,6 +19,7 @@ export function Navigation({ onOpenCommandPalette }: NavigationProps = {}) {
   const menuToggleRef = useRef<HTMLButtonElement>(null)
   const menuPanelRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
+  const isMobileOrCoarse = useMediaQuery(MOBILE_OR_COARSE_QUERY)
 
   const resumeUrl = profile.resumePath
   const hasResume = Boolean(resumeUrl)
@@ -97,7 +99,7 @@ export function Navigation({ onOpenCommandPalette }: NavigationProps = {}) {
       },
       {
         rootMargin: '-80px 0px -40% 0px',
-        threshold: [0.1, 0.25, 0.5, 0.75],
+        threshold: [0.15, 0.5],
       }
     )
 
@@ -106,23 +108,35 @@ export function Navigation({ onOpenCommandPalette }: NavigationProps = {}) {
       if (el) observer.observe(el)
     })
 
-    const handleScrollBoundaries = () => {
-      const doc = document.documentElement
-      // If at very bottom of document, activate contact section
-      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 60) {
-        setActiveSection('#contact')
-      } else if (window.scrollY < 180) {
-        // At hero / very top, clear active section
+    let boundaryRaf = 0
+    const updateScrollBoundaries = () => {
+      boundaryRaf = 0
+      const scrollY = window.scrollY
+      if (scrollY < 180) {
         setActiveSection('')
+        return
+      }
+      const doc = document.documentElement
+      if (window.innerHeight + scrollY >= doc.scrollHeight - 60) {
+        setActiveSection('#contact')
+      }
+    }
+
+    const handleScrollBoundaries = () => {
+      if (!boundaryRaf) {
+        boundaryRaf = window.requestAnimationFrame(updateScrollBoundaries)
       }
     }
 
     window.addEventListener('scroll', handleScrollBoundaries, { passive: true })
-    handleScrollBoundaries()
+    updateScrollBoundaries()
 
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', handleScrollBoundaries)
+      if (boundaryRaf) {
+        window.cancelAnimationFrame(boundaryRaf)
+      }
     }
   }, [location.pathname])
 
@@ -251,7 +265,7 @@ export function Navigation({ onOpenCommandPalette }: NavigationProps = {}) {
                     className={`relative ${isActive ? 'is-active' : ''}`}
                     aria-current={isActive ? 'location' : undefined}
                   >
-                    {isActive && (
+                    {isActive && !isMobileOrCoarse && (
                       <motion.span
                         layoutId="nav-active-pill"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}

@@ -14,7 +14,7 @@ Personal cybersecurity and systems portfolio for **Rishav Kumar** — BCA studen
 
 This repository hosts a static React portfolio presenting verified security tooling, technical skills, coursework progression, and verified credentials. Designed around a dark obsidian (`#05070A` / `#0B0F16`) and Signal Emerald (`#10B981`) aesthetic, it emphasizes clear technical documentation over filler.
 
-- **Email**: [kumar.rishav.official01@gmail.com](mailto:kumar.rishav.official01@gmail.com)
+- **Email**: [rishavkumar181101@gmail.com](mailto:rishavkumar181101@gmail.com)
 - **GitHub**: [github.com/RishavK1811](https://github.com/RishavK1811)
 - **LinkedIn**: [linkedin.com/in/rishav-kumar-317134368](https://www.linkedin.com/in/rishav-kumar-317134368/)
 

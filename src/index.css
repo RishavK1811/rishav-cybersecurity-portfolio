@@ -2936,7 +2936,6 @@ h1, h2, h3, h4 {
   transform: translate3d(0, 18px, 0);
   transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
               transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
 }
 
 .reveal-section.is-revealed {
@@ -2960,7 +2959,6 @@ h1, h2, h3, h4 {
                     0ms,
                     0ms,
                     0ms;
-  will-change: opacity, transform;
 }
 
 .reveal-section.is-revealed .reveal-card,
@@ -3569,5 +3567,124 @@ h1, h2, h3, h4 {
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+  }
+}
+
+/* ==========================================================================
+   Mobile & Touch 60fps Performance Overrides
+   (Preserves full obsidian glass/blur effects on desktop fine-pointer viewports)
+   ========================================================================== */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  /* Disable fixed SVG feTurbulence grain, fixed dot-grid & hero blur glow */
+  .site-shell::before,
+  .site-shell::after,
+  .hero::before {
+    display: none !important;
+  }
+
+  /* Strip expensive GPU backdrop-filter passes across all scrolling surfaces */
+  .site-header,
+  .nav-panel,
+  .nav-backdrop,
+  .spotlight-card,
+  .bento-tile,
+  .skill-card,
+  .project-card,
+  .featured-project-card,
+  .lab-card,
+  .cert-card,
+  .timeline-card,
+  .contact-card,
+  .interactive-terminal,
+  .fab-button,
+  .button-quiet,
+  .case-takeaways-card,
+  .case-pagination-card,
+  .honest-placeholder,
+  .not-found-card,
+  .hero-tldr-card,
+  .hero-ledger-card,
+  [class*='backdrop-blur'] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Crisp solid / high-opacity obsidian fills & lightweight shadows */
+  .bento-tile,
+  .skill-card,
+  .project-card,
+  .featured-project-card,
+  .lab-card,
+  .cert-card,
+  .timeline-card,
+  .contact-card,
+  .interactive-terminal,
+  .case-takeaways-card,
+  .case-pagination-card,
+  .honest-placeholder,
+  .not-found-card,
+  .hero-tldr-card,
+  .hero-ledger-card,
+  .fab-button:not(.is-open),
+  .button-quiet {
+    background: #0B0F16 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32) !important;
+  }
+
+  .site-header,
+  .site-header.is-scrolled {
+    background: rgba(5, 7, 10, 0.96) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38) !important;
+    transition: background-color 120ms ease, border-color 120ms ease !important;
+  }
+
+  /* Disable continuous infinite decorative animations on mobile/touch */
+  .fab-pulse-ring,
+  .hero-status-ping-ring,
+  .border-beam {
+    display: none !important;
+    animation: none !important;
+  }
+
+  .fab-pulse-beacon,
+  .footer-status-dot,
+  .terminal-status-dot,
+  .not-found-status-dot {
+    animation: none !important;
+  }
+}
+
+/* Mobile drawer speed & off-screen paint containment (<= 768px / <= 800px) */
+@media (max-width: 800px) {
+  .nav-panel {
+    background: rgba(5, 7, 10, 0.98) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+    transition: opacity 100ms ease-out, transform 100ms ease-out, visibility 100ms ease-out !important;
+  }
+
+  .nav-panel:not(.is-open) {
+    transition: none !important;
+  }
+
+  .nav-backdrop {
+    background: rgba(5, 7, 10, 0.88) !important;
+    transition: none !important;
+  }
+
+  .nav-backdrop:not(.is-open) {
+    display: none !important;
+  }
+}
+
+/* Paint & layout containment for below-the-fold sections on mobile viewports */
+@media (max-width: 768px) {
+  #about,
+  #skills,
+  #projects,
+  #journey,
+  #certifications,
+  #contact {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 560px;
   }
 }

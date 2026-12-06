@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
+import { MOBILE_OR_COARSE_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
 
 export interface BorderBeamProps {
   /** Duration of one full perimeter sweep in seconds */
@@ -9,11 +10,13 @@ export interface BorderBeamProps {
 /**
  * Restrained 1px traveling light streak (crisp white / Signal Emerald) clipped
  * exclusively to the parent's border ring using CSS mask-composite.
+ * Disabled on reduced motion and mobile/coarse-pointer devices for 60fps scroll performance.
  */
 export function BorderBeam({ duration = 8, className = '' }: BorderBeamProps) {
   const prefersReducedMotion = useReducedMotion()
+  const isMobileOrCoarse = useMediaQuery(MOBILE_OR_COARSE_QUERY)
 
-  if (prefersReducedMotion) {
+  if (prefersReducedMotion || isMobileOrCoarse) {
     return null
   }
 

@@ -287,7 +287,7 @@ export function PasswordPlayground() {
             aria-valuenow={Math.round(analysis.fillRatio * 100)}
           >
             <motion.div
-              className="h-full w-full origin-left rounded-full will-change-transform"
+              className="h-full w-full origin-left rounded-full"
               initial={false}
               animate={{
                 scaleX: analysis.fillRatio,

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   Code2,
   Cpu,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { skills } from '../data/portfolio'
+import { MOBILE_OR_COARSE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import { SectionHeading } from './SectionHeading'
 import { MotionReveal } from './ui/MotionReveal'
 import { SpotlightCard } from './ui/SpotlightCard'
@@ -38,6 +39,7 @@ const categoryIcons: Record<string, LucideIcon> = {
 export function Skills() {
   const [activeCategory, setActiveCategory] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState<string>('')
+  const isMobileOrCoarse = useMediaQuery(MOBILE_OR_COARSE_QUERY)
   const activeSkills = useMemo(() => skills.filter((group) => group.items.length > 0), [])
 
   const totalSkillsCount = useMemo(() => {
@@ -132,14 +134,17 @@ export function Skills() {
                       aria-pressed={isActive}
                       onClick={() => setActiveCategory(tab.id)}
                     >
-                      {isActive && (
-                        <motion.span
-                          layoutId="skills-active-tab"
-                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                          className="skills-active-tab-bg"
-                          aria-hidden="true"
-                        />
-                      )}
+                      {isActive &&
+                        (isMobileOrCoarse ? (
+                          <span className="skills-active-tab-bg" aria-hidden="true" />
+                        ) : (
+                          <motion.span
+                            layoutId="skills-active-tab"
+                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                            className="skills-active-tab-bg"
+                            aria-hidden="true"
+                          />
+                        ))}
                       <span className="relative z-10 inline-flex items-center gap-1.5">
                         <span>{tab.label}</span>
                         <span className="filter-count">{tab.count}</span>
@@ -183,64 +188,60 @@ export function Skills() {
               </div>
             </div>
 
-            {/* Smooth Animated Categorized Security Matrix Grid */}
+            {/* Lightweight Categorized Security Matrix Grid */}
             {filteredGroups.length > 0 ? (
-              <motion.div layout className="skill-grid">
-                <AnimatePresence mode="popLayout">
-                  {filteredGroups.map((group) => {
-                    const Icon = categoryIcons[group.title] ?? Shield
-                    const isFiltered = activeCategory === group.title
-                    const q = searchQuery.toLowerCase().trim()
+              <div className="skill-grid">
+                {filteredGroups.map((group) => {
+                  const Icon = categoryIcons[group.title] ?? Shield
+                  const isFiltered = activeCategory === group.title
+                  const q = searchQuery.toLowerCase().trim()
 
-                    return (
-                      <motion.div
-                        key={group.title}
-                        layout="position"
-                        initial={{ opacity: 0, scale: 0.96, y: 8 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96, y: -6 }}
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full"
+                  return (
+                    <motion.div
+                      key={group.title}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="h-full"
+                    >
+                      <SpotlightCard
+                        as="article"
+                        className={`skill-card h-full ${isFiltered ? 'is-selected-category' : ''}`}
                       >
-                        <SpotlightCard
-                          as="article"
-                          className={`skill-card h-full ${isFiltered ? 'is-selected-category' : ''}`}
-                        >
-                          <div className="skill-card-top flex items-center justify-between">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="skill-card-icon" aria-hidden="true">
-                                <Icon size={16} />
-                              </div>
-                              <h3 className="skill-group-name truncate">{group.title}</h3>
+                        <div className="skill-card-top flex items-center justify-between">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="skill-card-icon" aria-hidden="true">
+                              <Icon size={16} />
                             </div>
-                            <span
-                              className="skill-count-badge"
-                              aria-label={`${group.items.length} tools in ${group.title}`}
-                            >
-                              {group.items.length}
-                            </span>
+                            <h3 className="skill-group-name truncate">{group.title}</h3>
                           </div>
+                          <span
+                            className="skill-count-badge"
+                            aria-label={`${group.items.length} tools in ${group.title}`}
+                          >
+                            {group.items.length}
+                          </span>
+                        </div>
 
-                          <ul className="tag-list flex flex-wrap gap-2 mt-4" aria-label={`Skills in ${group.title}`}>
-                            {group.items.map((skill) => {
-                              const isMatch = Boolean(q && skill.toLowerCase().includes(q))
-                              return (
-                                <li
-                                  key={skill}
-                                  className={`skill-pill ${isMatch ? 'is-highlighted' : ''}`}
-                                >
-                                  <span className="skill-pill-prefix" aria-hidden="true">&gt;</span>
-                                  <span className="skill-pill-text">{skill}</span>
-                                </li>
-                              )
-                            })}
-                          </ul>
-                        </SpotlightCard>
-                      </motion.div>
-                    )
-                  })}
-                </AnimatePresence>
-              </motion.div>
+                        <ul className="tag-list flex flex-wrap gap-2 mt-4" aria-label={`Skills in ${group.title}`}>
+                          {group.items.map((skill) => {
+                            const isMatch = Boolean(q && skill.toLowerCase().includes(q))
+                            return (
+                              <li
+                                key={skill}
+                                className={`skill-pill ${isMatch ? 'is-highlighted' : ''}`}
+                              >
+                                <span className="skill-pill-prefix" aria-hidden="true">&gt;</span>
+                                <span className="skill-pill-text">{skill}</span>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      </SpotlightCard>
+                    </motion.div>
+                  )
+                })}
+              </div>
             ) : (
               <div className="skills-empty-state">
                 <p>

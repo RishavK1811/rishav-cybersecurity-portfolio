@@ -9,15 +9,17 @@ export interface MotionRevealProps {
   amount?: number | 'some' | 'all'
 }
 
+const REVEAL_EASE = [0.22, 1, 0.36, 1] as const
+
 /**
- * Spring-based scroll reveal with subtle upward translation and blur-to-sharp entrance.
+ * GPU-composited scroll reveal animating only opacity and translateY (zero filter blur).
  */
 export function MotionReveal({
   children,
   className = '',
   delay = 0,
-  yOffset = 16,
-  amount = 0.15,
+  yOffset = 10,
+  amount = 0.08,
 }: MotionRevealProps) {
   const prefersReducedMotion = useReducedMotion()
 
@@ -28,14 +30,12 @@ export function MotionReveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: yOffset, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: yOffset }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount }}
       transition={{
-        type: 'spring',
-        stiffness: 220,
-        damping: 26,
-        mass: 0.9,
+        duration: 0.28,
+        ease: REVEAL_EASE,
         delay,
       }}
     >
@@ -48,8 +48,8 @@ const staggerContainerVariants: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.04,
+      staggerChildren: 0.045,
+      delayChildren: 0.02,
     },
   },
 }
@@ -57,18 +57,14 @@ const staggerContainerVariants: Variants = {
 const staggerItemVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 14,
-    filter: 'blur(5px)',
+    y: 10,
   },
   visible: {
     opacity: 1,
     y: 0,
-    filter: 'blur(0px)',
     transition: {
-      type: 'spring',
-      stiffness: 230,
-      damping: 26,
-      mass: 0.85,
+      duration: 0.26,
+      ease: REVEAL_EASE,
     },
   },
 }
@@ -80,7 +76,7 @@ export interface MotionStaggerProps {
 }
 
 /** Staggered scroll-reveal container for card grids and lists. */
-export function MotionStagger({ children, className = '', amount = 0.15 }: MotionStaggerProps) {
+export function MotionStagger({ children, className = '', amount = 0.08 }: MotionStaggerProps) {
   const prefersReducedMotion = useReducedMotion()
 
   if (prefersReducedMotion) {
@@ -100,7 +96,7 @@ export function MotionStagger({ children, className = '', amount = 0.15 }: Motio
   )
 }
 
-/** Child item paired with MotionStagger for sequenced spring entrances. */
+/** Child item paired with MotionStagger for sequenced GPU-composited entrances. */
 export function MotionStaggerItem({
   children,
   className = '',
