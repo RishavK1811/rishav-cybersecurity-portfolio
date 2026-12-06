@@ -161,7 +161,7 @@ export function PortfolioAssistant() {
       const replyText =
         typeof payload?.reply === 'string' && payload.reply.trim()
           ? payload.reply.trim()
-          : "I can only answer questions about Rishav Kumar's cybersecurity portfolio, skills, projects, certifications, and internship availability."
+          : "I'm here to help with questions about Rishav Kumar's cybersecurity skills, projects, certifications, and internship availability."
 
       setMessages((prev) => [
         ...prev,
