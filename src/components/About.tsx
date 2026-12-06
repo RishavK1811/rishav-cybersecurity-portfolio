@@ -7,24 +7,24 @@ import { SpotlightCard } from './ui/SpotlightCard'
 const METHODOLOGY_PILLARS = [
   {
     icon: FlaskConical,
-    tag: '01 // ISOLATION',
+    tag: '01 · Hands-On Labs',
     title: 'Controlled Lab Practice',
     description:
-      'Grounding concepts in isolated, virtualized practice environments to study defensive controls and protocol behaviors from first principles.',
+      'Breaking concepts down in isolated VMs and sandboxes to observe real packet behavior and Linux system controls firsthand.',
   },
   {
     icon: ShieldAlert,
-    tag: '02 // GOVERNANCE',
+    tag: '02 · Ethical Scope',
     title: 'Strict Authorized Scope',
     description:
-      'Uncompromising commitment to authorized boundaries, documented testing targets, and responsible security standards.',
+      'Testing scripts only against local targets and intentionally vulnerable labs with clear, documented boundaries.',
   },
   {
     icon: FileCheck2,
-    tag: '03 // AUDITABILITY',
+    tag: '03 · Clear Write-Ups',
     title: 'Evidence & Remediation',
     description:
-      'Every exploration pairs findings with verifiable observations, root-cause analysis, and practical mitigation steps.',
+      'Pairing every utility with sample CLI output, known limitations, and practical fixes worth hardening next.',
   },
 ] as const
 
@@ -60,16 +60,16 @@ export function About() {
             <div>
               <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.09em] text-[#10B981]">
                 <TerminalSquare size={14} aria-hidden="true" />
-                <span>Defensive Engineering Focus</span>
+                <span>Blue Team &amp; Tooling</span>
               </div>
               <h3 className="mt-3 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#F8FAFC]">
-                From protocol fundamentals to verifiable tools
+                From protocol basics to working scripts
               </h3>
               <p className="mt-3.5 text-[15px] leading-[1.75] text-[#94A3B8]">
                 {profile.about}
               </p>
               <p className="mt-3 text-[14px] leading-[1.7] text-[#64748B]">
-                Every project here is designed to become a clear record of the problem, the approach, the evidence, and the next thing to improve.
+                Each repository documents what problem the script solves, how it was tested locally, and what limitations remain.
               </p>
             </div>
 

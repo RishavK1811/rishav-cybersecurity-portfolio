@@ -1,7 +1,10 @@
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDownRight, Code2, ContactRound, FileDown, Mail, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { configuredProfileLinks, profile, type ProfileLink } from '../data/portfolio'
 import { Terminal } from './Terminal'
+import { MagneticButton } from './ui/MagneticButton'
 import { MotionReveal } from './ui/MotionReveal'
 
 const HERO_TELEMETRY = [
@@ -11,6 +14,28 @@ const HERO_TELEMETRY = [
 ] as const
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null)
+  const prefersReducedMotion = useReducedMotion()
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  )
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener?.('change', sync)
+    return () => mq.removeEventListener?.('change', sync)
+  }, [])
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  })
+  const terminalParallaxY = useTransform(scrollYProgress, [0, 1], [0, 16])
+  const enableParallax = isDesktop && !prefersReducedMotion
+
   const socialIcons: Record<ProfileLink['kind'], LucideIcon> = {
     github: Code2,
     linkedin: ContactRound,
@@ -20,6 +45,7 @@ export function Hero() {
 
   return (
     <section
+      ref={heroRef}
       className="hero container grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
       aria-labelledby="hero-title"
     >
@@ -37,31 +63,33 @@ export function Hero() {
 
         <h1
           id="hero-title"
-          className="hero-title font-display text-[clamp(36px,4.5vw,64px)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#F8FAFC]"
+          className="hero-title font-display text-[clamp(30px,3.3vw,46px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#F8FAFC]"
         >
-          Building secure <br className="hero-break" />
-          digital systems.
+          Defending systems, dissecting logs, <br className="hero-break" />
+          and building security tools.
         </h1>
 
         <div className="hero-identity-row mt-4">
           <span className="hero-name text-[#F8FAFC]">{profile.name}</span>
           <span className="hero-identity-sep" aria-hidden="true">/</span>
-          <span className="hero-role-text text-[#10B981]">Aspiring SOC Analyst &amp; Defensive Builder</span>
+          <span className="hero-role-text text-[#10B981]">2nd-Year BCA Student · Aspiring SOC Analyst</span>
         </div>
 
-        <p className="hero-intro mt-4 max-w-[560px] text-[15.5px] sm:text-[17px] leading-[1.65] text-[#94A3B8]">
-          BCA cybersecurity student building Python security utilities, practicing defensive SOC workflows, and analyzing network protocols from first principles.
+        <p className="hero-intro mt-4 max-w-[560px] text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[#94A3B8]">
+          Learning defensive security from the terminal up—writing Python utilities, inspecting packets in Wireshark, and working through blue-team labs.
         </p>
 
         {/* Primary CTA + Secondary Resume CTA + Socials */}
         <div className="hero-footer-row mt-7 flex flex-wrap items-center gap-5">
           <div className="hero-actions flex flex-wrap items-center gap-3">
-            <Link
-              className="button transition-transform duration-200 hover:-translate-y-0.5"
-              to="#projects"
-            >
-              Explore Projects <ArrowDownRight aria-hidden="true" size={17} />
-            </Link>
+            <MagneticButton className="max-[330px]:w-full">
+              <Link
+                className="button transition-transform duration-200 hover:-translate-y-0.5"
+                to="#projects"
+              >
+                Explore Projects <ArrowDownRight aria-hidden="true" size={17} />
+              </Link>
+            </MagneticButton>
             {profile.resumePath && (
               <a
                 className="button button-quiet transition-transform duration-200 hover:-translate-y-0.5"
@@ -111,7 +139,12 @@ export function Hero() {
 
       {/* Right Column: Elevated Interactive Glass Terminal */}
       <MotionReveal delay={0.08} yOffset={12} className="hero-terminal-slot lg:col-span-6 xl:col-span-5 min-w-0 w-full">
-        <Terminal embedded />
+        <motion.div
+          style={enableParallax ? { y: terminalParallaxY } : undefined}
+          className={enableParallax ? 'will-change-transform' : undefined}
+        >
+          <Terminal embedded />
+        </motion.div>
       </MotionReveal>
     </section>
   )

@@ -273,7 +273,13 @@ export function Contact() {
 
                         <button
                           type="button"
-                          onClick={() => handleCopyChannel(channel.id, `${channel.label} URL`, copyTarget)}
+                          onClick={() =>
+                            handleCopyChannel(
+                              channel.id,
+                              channel.id === 'email' ? 'Email' : `${channel.label} URL`,
+                              copyTarget
+                            )
+                          }
                           aria-label={`Copy ${channel.label}`}
                           title={`Copy ${channel.label}`}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-emerald-500/[0.12] hover:border-emerald-500/40 text-[#94A3B8] hover:text-[#6EE7B7] font-mono text-[11px] shrink-0 transition-colors cursor-pointer"

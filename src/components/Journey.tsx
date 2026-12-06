@@ -11,8 +11,8 @@ export function Journey() {
           <SectionHeading
             id="journey-title"
             eyebrow="Journey &amp; Direction"
-            title={<>A deliberate<br />starting point.</>}
-            description="A concise timeline of what is real now, what is being developed, and the opportunity ahead."
+            title={<>Education &amp; hands-on<br />progression.</>}
+            description="Where I am in my degree, what I am practicing right now, and the SOC or security internships I am working toward."
           />
         </MotionReveal>
         <MotionStagger>

@@ -2,7 +2,9 @@ import { ArrowUpRight, Code2, FlaskConical, MoveRight, ShieldCheck } from 'lucid
 import { useMemo, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { publishedProjects, type Project } from '../data/portfolio'
+import { PasswordPlayground } from './PasswordPlayground'
 import { SectionHeading } from './SectionHeading'
+import { BorderBeam } from './ui/BorderBeam'
 import { MotionReveal } from './ui/MotionReveal'
 import { SpotlightCard } from './ui/SpotlightCard'
 
@@ -79,7 +81,7 @@ export function Projects() {
         <SectionHeading
           id="projects-title"
           eyebrow="Selected Work"
-          title={<>Projects with<br />room for proof.</>}
+          title={<>Built &amp; verified<br />security tooling.</>}
           description={
             hasSecondaryProjects
               ? 'Implemented security utilities alongside structured lab work. Verified repositories link directly to source code and implementation notes.'
@@ -113,6 +115,7 @@ export function Projects() {
             key={`${activeCategory}-${featuredProject.slug}`}
             className="project-card featured-project-card group"
           >
+            <BorderBeam />
             <div className="project-card-info">
               <div>
                 <div className="project-meta-top flex flex-wrap items-center gap-2.5">
@@ -170,47 +173,7 @@ export function Projects() {
               </div>
             </div>
 
-            <div
-              className="project-tech-preview transition-[border-color,transform] duration-300 group-hover:border-white/[0.15] group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            >
-              <div className="tech-preview-header">
-                <div className="tech-preview-controls flex items-center gap-1.5">
-                  <span className="control-dot active" />
-                  <span className="control-dot" />
-                  <span className="control-dot" />
-                </div>
-                <span className="tech-preview-title">CLI Terminal · Rule-Based Validation</span>
-                <span className="stat-value">Interactive Spec</span>
-              </div>
-              <div className="tech-preview-content">
-                <div className="tech-preview-suite">
-                  <div className="tech-cmd-line flex items-center gap-2">
-                    <span className="tech-prompt">$</span>
-                    <span className="tech-cmd">python3 main.py</span>
-                  </div>
-                  <div className="tech-cli-terminal">
-                    <div className="cli-line">Please enter your password: **********</div>
-                    <div className="cli-result-pass mt-1.5 flex items-center gap-1.5">
-                      <span className="cli-status pass">Result: Meets basic rules [5/5 PASS]</span>
-                    </div>
-                    <div className="cli-divider my-2" />
-                    <div className="cli-line">Please enter your password: mypass1</div>
-                    <div className="cli-result-fail mt-1">
-                      <div className="cli-status fail">Result: Does not meet basic rules [FAIL]</div>
-                      <div className="cli-subtext">Unmet configured checks:</div>
-                      <div className="cli-rule-item">• At least 8 characters</div>
-                      <div className="cli-rule-item">• At least 1 uppercase letter</div>
-                      <div className="cli-rule-item">• At least 1 special character</div>
-                    </div>
-                  </div>
-                  <div className="tech-metric-bar flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                    <span className="metric-tag">Rule Engine</span>
-                    <span>Evaluates five configured checks: Length, Uppercase, Lowercase, Digits, Symbols</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <PasswordPlayground />
           </SpotlightCard>
         </MotionReveal>
       )}

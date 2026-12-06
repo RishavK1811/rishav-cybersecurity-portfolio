@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Maximize2, Minimize2, Terminal as TerminalIcon } from 'lucide-react'
 import {
   useCallback,
@@ -24,6 +24,10 @@ interface TerminalLine {
 
 const PROMPT = 'rishav@soc-workstation:~$ '
 const MAX_HISTORY = 50
+const BOOT_COMMAND = 'whoami'
+const BOOT_PAUSE_MS = 350
+const BOOT_CHAR_DELAY_MS = 65
+const BOOT_SUBMIT_DELAY_MS = 120
 
 const QUICK_COMMANDS = [
   'help',
@@ -316,14 +320,27 @@ export function Terminal({ embedded = false }: TerminalProps = {}) {
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [isCollapsed, setIsCollapsed] = useState(false)
 
+  const prefersReducedMotion = useReducedMotion()
+
   const inputRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const bootTimersRef = useRef<number[]>([])
+  const isAutoTypingRef = useRef(false)
+  const userInteractedRef = useRef(false)
+  const hasCompletedBootRef = useRef(false)
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
   }, [history])
+
+  const clearBootTimers = useCallback(() => {
+    for (const timerId of bootTimersRef.current) {
+      window.clearTimeout(timerId)
+    }
+    bootTimersRef.current = []
+  }, [])
 
   const focusInput = useCallback(() => {
     inputRef.current?.focus()
@@ -353,12 +370,79 @@ export function Terminal({ embedded = false }: TerminalProps = {}) {
     setHistoryIndex(-1)
   }, [])
 
+  const abortAutoType = useCallback(() => {
+    userInteractedRef.current = true
+    clearBootTimers()
+    if (isAutoTypingRef.current) {
+      isAutoTypingRef.current = false
+      setInput('')
+    }
+  }, [clearBootTimers])
+
+  useEffect(() => {
+    if (!embedded || userInteractedRef.current || hasCompletedBootRef.current) {
+      return
+    }
+
+    const mediaReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const shouldReduceMotion = Boolean(prefersReducedMotion) || mediaReduced
+
+    if (shouldReduceMotion) {
+      hasCompletedBootRef.current = true
+      isAutoTypingRef.current = false
+      setHistory([
+        ...getWelcomeBanner(),
+        line('input', `${PROMPT}${BOOT_COMMAND}`),
+        ...cmdWhoami(),
+      ])
+      setCmdHistory((prev) =>
+        prev.includes(BOOT_COMMAND) ? prev : [...prev, BOOT_COMMAND].slice(-MAX_HISTORY)
+      )
+      setInput('')
+      return
+    }
+
+    isAutoTypingRef.current = true
+
+    const timers: number[] = []
+    for (let i = 1; i <= BOOT_COMMAND.length; i += 1) {
+      const charTimer = window.setTimeout(() => {
+        if (userInteractedRef.current || !isAutoTypingRef.current) return
+        setInput(BOOT_COMMAND.slice(0, i))
+      }, BOOT_PAUSE_MS + (i - 1) * BOOT_CHAR_DELAY_MS)
+      timers.push(charTimer)
+    }
+
+    const execDelay =
+      BOOT_PAUSE_MS + (BOOT_COMMAND.length - 1) * BOOT_CHAR_DELAY_MS + BOOT_SUBMIT_DELAY_MS
+    const execTimer = window.setTimeout(() => {
+      if (userInteractedRef.current || hasCompletedBootRef.current) return
+      hasCompletedBootRef.current = true
+      isAutoTypingRef.current = false
+      runCommand(BOOT_COMMAND)
+    }, execDelay)
+    timers.push(execTimer)
+
+    bootTimersRef.current = timers
+
+    return () => {
+      clearBootTimers()
+      isAutoTypingRef.current = false
+    }
+  }, [embedded, prefersReducedMotion, runCommand, clearBootTimers])
+
   const handleSubmit = useCallback(() => {
+    abortAutoType()
     runCommand(input)
-  }, [input, runCommand])
+  }, [abortAutoType, input, runCommand])
 
   const handleKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLInputElement>) => {
+      if (isAutoTypingRef.current || !userInteractedRef.current) {
+        abortAutoType()
+      }
       if (e.key === 'Enter') {
         e.preventDefault()
         handleSubmit()
@@ -387,7 +471,7 @@ export function Terminal({ embedded = false }: TerminalProps = {}) {
         setHistory([])
       }
     },
-    [handleSubmit, cmdHistory, historyIndex]
+    [abortAutoType, handleSubmit, cmdHistory, historyIndex]
   )
 
   const terminalCard = (
@@ -418,7 +502,10 @@ export function Terminal({ embedded = false }: TerminalProps = {}) {
           <button
             type="button"
             className="terminal-titlebar-btn"
-            onClick={() => setIsCollapsed((c) => !c)}
+            onClick={() => {
+              abortAutoType()
+              setIsCollapsed((c) => !c)
+            }}
             aria-label={isCollapsed ? 'Expand terminal' : 'Collapse terminal'}
             title={isCollapsed ? 'Expand terminal' : 'Collapse terminal'}
           >
@@ -438,6 +525,7 @@ export function Terminal({ embedded = false }: TerminalProps = {}) {
               whileTap={{ scale: 0.96 }}
               className="terminal-chip-btn"
               onClick={() => {
+                abortAutoType()
                 runCommand(cmd)
                 focusInput()
               }}
@@ -453,7 +541,10 @@ export function Terminal({ embedded = false }: TerminalProps = {}) {
         <div
           ref={scrollRef}
           className={`terminal-body ${embedded ? 'is-embedded' : ''}`}
-          onClick={focusInput}
+          onClick={() => {
+            abortAutoType()
+            focusInput()
+          }}
           role="log"
           aria-label="Terminal command execution output"
           aria-live="polite"
@@ -537,7 +628,14 @@ export function Terminal({ embedded = false }: TerminalProps = {}) {
               type="text"
               className="terminal-input"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onPointerDown={abortAutoType}
+              onFocus={abortAutoType}
+              onChange={(e) => {
+                if (isAutoTypingRef.current) {
+                  abortAutoType()
+                }
+                setInput(e.target.value)
+              }}
               onKeyDown={handleKeyDown}
               spellCheck={false}
               autoComplete="off"

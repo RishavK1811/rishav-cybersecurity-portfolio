@@ -93,7 +93,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
 
       <div
-        className="pointer-events-none fixed bottom-[76px] sm:bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 w-full max-w-md flex justify-center"
+        className="pointer-events-none fixed bottom-[76px] sm:bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 w-full max-w-xl flex justify-center"
         aria-live="polite"
         aria-atomic="true"
       >
@@ -113,11 +113,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 className="text-[#10B981] shrink-0"
                 aria-hidden="true"
               />
-              <span className="text-xs sm:text-[13px] font-medium text-[#F8FAFC] truncate">
+              <span className="text-xs sm:text-[13px] font-medium text-[#F8FAFC] shrink-0">
                 {toast.message}
               </span>
               {toast.detail && (
-                <span className="hidden sm:inline-block font-mono text-[11px] text-[#6EE7B7] border-l border-white/[0.1] pl-2.5 truncate max-w-[180px]">
+                <span className="hidden sm:inline-block font-mono text-[11px] text-[#6EE7B7] border-l border-white/[0.1] pl-2.5 truncate max-w-[300px]">
                   {toast.detail}
                 </span>
               )}

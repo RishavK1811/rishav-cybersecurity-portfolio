@@ -69,15 +69,15 @@ export function Footer({ compact = false, onOpenCommandPalette }: FooterProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
-            {/* Live Security Status Badge */}
+            {/* Availability Status Badge */}
             <div
               className="footer-status-badge"
               role="status"
-              aria-label="Security system status operational headers verified"
+              aria-label="Open to SOC and Cybersecurity Internships in Patna, India"
             >
               <span className="footer-status-dot" aria-hidden="true" />
               <span className="footer-status-text">
-                [ STATUS: OPERATIONAL // SECURITY HEADERS: VERIFIED ]
+                Open to SOC &amp; Cybersecurity Internships · Patna, IN
               </span>
             </div>
 
