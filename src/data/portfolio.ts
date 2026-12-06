@@ -41,7 +41,7 @@ export type SkillGroup = {
 export interface Certification {
   title: string
   issuer: string
-  issueDate: string
+  issueDate?: string
   credentialUrl?: string
   credentialId?: string
   skills: readonly string[]
@@ -217,16 +217,15 @@ export const journey = [
   },
 ]
 
-// Genuine verified certifications from publicly indexed profile records
+// Genuine verified certifications with direct public verification links
 export const certifications: readonly Certification[] = [
   {
     title: 'Google Cybersecurity Specialization',
     issuer: 'Google (Coursera)',
     issueDate: 'April 2026',
     issued: 'April 2026',
-    credentialId: 'N5VCSYWNT9ED',
-    credentialUrl: 'https://coursera.org/share/4c00c4055d8f2f506809b69c0a60b2df',
-    url: 'https://coursera.org/share/4c00c4055d8f2f506809b69c0a60b2df',
+    credentialUrl: 'https://coursera.org/share/39a73263bf5e246c86370c4e5d698228',
+    url: 'https://coursera.org/share/39a73263bf5e246c86370c4e5d698228',
     skills: ['Network Security', 'Threat Intelligence', 'SIEM Tools', 'Python Automation', 'Linux', 'Security Controls'],
     status: 'completed',
   },
@@ -253,47 +252,21 @@ export const certifications: readonly Certification[] = [
     status: 'completed',
   },
   {
-    title: 'Cryptography and Network Security',
-    issuer: 'SWAYAM / NPTEL (IIT Kharagpur)',
-    issueDate: 'October 2026',
-    issued: 'October 2026',
-    credentialId: 'NPTEL26CS92S1',
-    credentialUrl: 'https://nptel.ac.in/noc/',
-    url: 'https://nptel.ac.in/noc/',
-    skills: ['Cryptography', 'Network Security', 'Symmetric & Asymmetric Ciphers', 'RSA & AES', 'SSL/TLS Handshake'],
+    title: 'Cyber Security and Privacy',
+    issuer: 'NPTEL / SWAYAM',
+    credentialId: 'NOC-C3WG-C447-CF86Q',
+    credentialUrl: 'https://beta.nptel.ac.in/certificates/download/NOC-C3WG-C447-CF86Q/',
+    url: 'https://beta.nptel.ac.in/certificates/download/NOC-C3WG-C447-CF86Q/',
+    skills: ['Cybersecurity Fundamentals', 'Network Defense', 'Privacy Controls', 'Threat Analysis', 'Security Policies'],
     status: 'completed',
   },
   {
-    title: 'JavaScript Training & Secure Web Programming',
-    issuer: 'SWAYAM Plus / SINE, IIT Bombay',
-    issueDate: 'October 2026',
-    issued: 'October 2026',
-    credentialId: '4410922MJP',
-    credentialUrl: 'https://swayam-plus.gov.in/',
-    url: 'https://swayam-plus.gov.in/',
-    skills: ['JavaScript', 'Secure Coding', 'DOM Security', 'API Integration', 'Data Validation'],
-    status: 'completed',
-  },
-  {
-    title: 'Certified in Cybersecurity (CC) — Self-Paced Training',
-    issuer: '(ISC)²',
-    issueDate: 'October 2026',
-    issued: 'October 2026',
-    credentialId: 'ISC2-CC-CANDIDATE',
-    credentialUrl: 'https://www.isc2.org/certifications/cc',
-    url: 'https://www.isc2.org/certifications/cc',
-    skills: ['Security Principles', 'Incident Response', 'Access Controls', 'Network Security', 'Security Operations'],
-    status: 'completed',
-  },
-  {
-    title: 'AI Masterclass – Google for Education AI Implementation Program',
-    issuer: 'upEducators / Google for Education',
-    issueDate: 'April 2026',
-    issued: 'April 2026',
-    credentialId: 'UPED-AI-2026',
-    credentialUrl: 'https://www.upeducators.com/',
-    url: 'https://www.upeducators.com/',
-    skills: ['Artificial Intelligence', 'Prompt Engineering', 'Gemini & GenAI Tools', 'AI Safety & Ethics'],
+    title: 'Ethical Hacking',
+    issuer: 'NPTEL / SWAYAM',
+    credentialId: 'NOC-TRN2-N8XF-QK471',
+    credentialUrl: 'https://beta.nptel.ac.in/certificates/download/NOC-TRN2-N8XF-QK471/',
+    url: 'https://beta.nptel.ac.in/certificates/download/NOC-TRN2-N8XF-QK471/',
+    skills: ['Reconnaissance', 'Vulnerability Assessment', 'Network Scanning', 'Web Security', 'Ethical Scope'],
     status: 'completed',
   },
   {
@@ -301,9 +274,8 @@ export const certifications: readonly Certification[] = [
     issuer: 'Cisco Networking Academy',
     issueDate: 'March 2026',
     issued: 'March 2026',
-    credentialId: 'CISCO-CS-2026',
-    credentialUrl: 'https://www.credly.com/organizations/cisco/badges',
-    url: 'https://www.credly.com/organizations/cisco/badges',
+    credentialUrl: 'https://www.credly.com/badges/3df0d3af-4d57-4379-943d-b4f29c2a4cca/public_url',
+    url: 'https://www.credly.com/badges/3df0d3af-4d57-4379-943d-b4f29c2a4cca/public_url',
     skills: ['Cyber Defense', 'Threat Detection', 'Data Confidentiality', 'Network Defense', 'Incident Mitigation'],
     status: 'completed',
   },
