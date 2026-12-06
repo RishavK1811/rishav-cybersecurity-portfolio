@@ -3,11 +3,11 @@ import { MotionConfig } from 'framer-motion'
 import { useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { CommandPalette } from './components/CommandPalette'
-import { FloatingQuickConnect } from './components/FloatingQuickConnect'
 import { Footer } from './components/Footer'
 import { HashScrollRestorer } from './components/HashScrollRestorer'
 import { Navigation } from './components/Navigation'
 import { PageTransition } from './components/PageTransition'
+import { PortfolioAssistant } from './components/PortfolioAssistant'
 import { ScrollProgress } from './components/ui/ScrollProgress'
 import { ToastProvider } from './components/ui/Toast'
 import { Home } from './pages/Home'
@@ -41,9 +41,7 @@ function App() {
                   compact={!isHome}
                   onOpenCommandPalette={() => setCommandPaletteOpen(true)}
                 />
-                <FloatingQuickConnect
-                  onOpenCommandPalette={() => setCommandPaletteOpen(true)}
-                />
+                <PortfolioAssistant />
                 <CommandPalette
                   open={commandPaletteOpen}
                   onOpenChange={setCommandPaletteOpen}
